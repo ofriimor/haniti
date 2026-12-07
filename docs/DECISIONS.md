@@ -1,0 +1,33 @@
+# Architecture Decision Records
+
+Format: ID · decision · why · reversibility.
+
+**D-001 Modular monolith (FastAPI) + local-first iOS.** The phone is the source of truth for a user's parking session; the backend is optional (facility data, opt-in sync, evaluation). Why: offline-first + privacy + "no account for local features". Reversible.
+
+**D-002 Deterministic engine, no LLM.** State machine + weighted evidence fusion + deterministic OCR parsing. Why: spec §9; auditability. Reversible only by policy change.
+
+**D-003 Dual implementation of core logic (Python reference + Swift on device), shared test vectors.** Python reference runs the replay/evaluation harness and server-side validation; Swift runs on device. `packages/contracts/test_vectors/*.json` are consumed by both test suites so they cannot silently drift. Why: evaluation must run on Linux CI; device must work offline. Cost: two implementations to maintain.
+
+**D-004 Minimum iOS 17.0.** Needed for `CLLocationUpdate.liveUpdates`, `CLMonitor`, `CLBackgroundActivitySession`, SwiftData, interactive widgets [A9–A12]. Reversible (raising is easy, lowering costly).
+
+**D-005 Zero-touch strategy = CarPlay Shortcut automation + motion heuristics, never claimed Bluetooth detection.** Third-party apps cannot observe car Bluetooth/CarPlay disconnect; Shortcuts can run CarPlay automations without asking [A3]. The app ships `SaveParkingIntent`; onboarding offers a one-time guided Shortcut setup. Motion-based detection (CMMotionActivity history: automotive → walking, + stationary GPS) is the fallback and is labeled "auto-detected (estimated)".
+
+**D-006 Floor = OCR > user > authorized provider > barometer.** Barometer gives relative displacement; it becomes a floor label only with a calibrated garage profile (floor heights + entry level). Without a profile the UI says "≈ 2 levels below entrance (estimate)" — never "‎-2". Spec §11, R6, R8.
+
+**D-007 Spot is never inferred.** Spot only from OCR, user, or authorized LPR. VeTrack's best map-based result is 2–4 spaces at P80 (R2), so inertial spot inference is excluded.
+
+**D-008 Heuristic confidence scores are labeled heuristic.** `confidence_kind: "heuristic"` until calibrated against pilot ground truth (spec §9). The evaluation harness includes a reliability-diagram/ECE computation for when real data exists.
+
+**D-009 Storage.** iOS: SwiftData (local). Backend: PostgreSQL + PostGIS in Docker; SQLite for unit tests. Spatial column added only on PostgreSQL via Alembic when `PARKTRACE_ENABLE_POSTGIS=true`. Why: workspace has no PostGIS; keeps tests hermetic. PostGIS path is unverified in this environment.
+
+**D-010 Auth = anonymous device credentials.** `POST /v1/devices` returns a random 256-bit token; server stores only SHA-256. No email/password in MVP (no account recovery problem). Accounts are a P1 decision.
+
+**D-011 No plate-based lookup endpoint.** Vehicle lookup requires authenticated owner + consent record + provider-issued vehicle token. Spec §18.
+
+**D-012 Coordinates never logged.** A logging filter redacts lat/lon-like keys and coordinate pairs; tests assert it.
+
+**D-013 Admin dashboard reads aggregates only.** Evaluation metrics and provider health; no per-user location views. Spec §14.
+
+**D-014 Tel Aviv GIS queried with `outSR=4326`.** Avoids shipping an ITM (EPSG:2039) transform; layers natively use 2039 (D4).
+
+**D-015 Hebrew-first i18n via platform catalogs, geography via `RegionProfile`.** Israel-specific facts (plate formats, floor conventions, timezone, providers) live in `RegionProfile("IL")`, not the localization engine (spec §3).

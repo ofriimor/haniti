@@ -28,3 +28,4 @@ iOS compile + device QA; Docker/PostGIS run; live Tel Aviv smoke test; pilot dat
 - 2026-12-07: Web app redesigned in Apple style with Assistant font; floor quick-pick chips (no photo).
 - 2026-12-07: Brand: Ivory Buff / English Red / Black palette; Rubik + Orbitron (garage-sign style); new icons.
 - 2026-12-07: Type: Telem-like pairing (Rubik 800 + Unbounded), icons regenerated.
+- 2026-12-07: Final UI pass: Assistant, 4-colour palette (+Sage #A2B0AD), pin-yod logo, history removed, copy trimmed.

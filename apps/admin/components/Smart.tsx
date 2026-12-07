@@ -71,7 +71,7 @@ export function MemoryCard({ prev, onUse, onDismiss }: { prev: Session; onUse: (
 }
 
 /** Live camera scanner: reads frames until a floor (or zone + spot) is found, then captures automatically. */
-export function LiveScan({ smart, onDone, onClose }: { smart: boolean; onDone: (photo: Blob, parsed: Parsed, engine: "smart" | "local") => void; onClose: () => void }) {
+export function LiveScan({ smart, onDone, onClose, onPickFile }: { smart: boolean; onDone: (photo: Blob, parsed: Parsed, engine: "smart" | "local") => void; onClose: () => void; onPickFile?: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState("מפעיל מצלמה…");
   const [found, setFound] = useState<string>("");
@@ -129,6 +129,7 @@ export function LiveScan({ smart, onDone, onClose }: { smart: boolean; onDone: (
         <div className="scan-status" role="status">{status}{found && <div className="small">זוהה: <span dir="ltr">{found}</span></div>}</div>
         <div className="row">
           <button className="primary" onClick={manual}>צלמו עכשיו</button>
+          {onPickFile && <button className="link light" onClick={() => { stop.current = true; onPickFile(); }}>מהגלריה</button>}
           <button className="link light" onClick={() => { stop.current = true; onClose(); }}>ביטול</button>
         </div>
       </div>
@@ -145,7 +146,8 @@ async function grab(v: HTMLVideoElement): Promise<Blob | null> {
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function SettingsSheet({ smartAvailable, onClose }: { smartAvailable: boolean; onClose: () => void }) {
+export function SettingsSheet({ smartAvailable, onClose, onDeleteAll }: { smartAvailable: boolean; onClose: () => void; onDeleteAll: () => Promise<void> }) {
+  const [armed, setArmed] = useState(false);
   const [st, setSt] = useState(getSettings());
   const [copied, setCopied] = useState(false);
   const url = `${APP_URL}/?save=1`;
@@ -156,7 +158,7 @@ export function SettingsSheet({ smartAvailable, onClose }: { smartAvailable: boo
 
         <section className="set">
           <strong>שמירה אוטומטית כשיוצאים מהרכב</strong>
-          <p className="small muted">דפדפן לא יכול לרוץ ברקע, אבל אוטומציה של אייפון יכולה לפתוח את חניתי בדיוק כשהרכב נכבה, ואז החניה נשמרת לבד.</p>
+          <p className="small muted">אוטומציה באייפון פותחת את חניתי כשהרכב נכבה, והחניה נשמרת לבד.</p>
           <ol className="small steps">
             <li>פתחו את אפליקציית <b>קיצורים</b> ← <b>אוטומציה</b> ← <b>+</b></li>
             <li>בחרו <b>CarPlay</b> ← <b>מתנתק</b> (או <b>Bluetooth</b> ← הרכב שלכם ← מתנתק)</li>
@@ -173,12 +175,18 @@ export function SettingsSheet({ smartAvailable, onClose }: { smartAvailable: boo
         <section className="set">
           <label className="row between">
             <span><strong>קריאה חכמה של שלטים</strong><br /><span className="small muted">
-              מודל AI קורא את תמונת השלט (טוב יותר בתאורה חלשה, בזווית ובשלטים צבעוניים). התמונה נשלחת לשרת לקריאה בלבד ולא נשמרת. בלי זה הכל נשאר בטלפון.
+              קריאה מדויקת יותר בתאורה חלשה. התמונה נשלחת לקריאה בלבד ולא נשמרת.
             </span></span>
             <input type="checkbox" disabled={!smartAvailable} checked={st.smartReading && smartAvailable}
               onChange={(e) => { const n = { ...st, smartReading: e.target.checked }; setSt(n); setSettings(n); }} />
           </label>
           {!smartAvailable && <p className="small note warn">עוד לא הופעל בשרת (חסר מפתח API).</p>}
+        </section>
+
+        <section className="set">
+          <button className="link danger" onClick={async () => { if (!armed) { setArmed(true); return; } await onDeleteAll(); onClose(); }}>
+            {armed ? "לחצו שוב כדי למחוק הכל" : "מחיקת כל המידע מהטלפון"}
+          </button>
         </section>
 
         <button className="primary" onClick={onClose}>סגירה</button>

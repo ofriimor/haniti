@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { deleteAll, deleteSession, emptyField, getPhoto, getSettings, listSessions, saveSession, savePhoto, type Field, type Session } from "@/lib/db";
+import { deleteAll, emptyField, getPhoto, getSettings, listSessions, saveSession, savePhoto, type Field, type Session } from "@/lib/db";
+import { Logo } from "./Logo";
 import { ContextBanner, LiveScan, MemoryCard, SettingsSheet, previousHere, useQuietPosition } from "./Smart";
 import { bearingDeg, distanceM, getFix, links } from "@/lib/geo";
 import { best, type FloorValue, type Parsed } from "@/lib/signage";
@@ -11,10 +12,10 @@ const COLOUR_HE: Record<string, string> = {
   white: "לבן", black: "שחור", gray: "אפור", light_blue: "תכלת", brown: "חום", turquoise: "טורקיז",
 };
 const STATUS: Record<string, { label: string; cls: string }> = {
-  verified: { label: "אושר על ידך", cls: "ok" },
-  observed: { label: "נקרא מהשלט", cls: "ok" },
-  conflict: { label: "לא חד־משמעי, כדאי לבדוק", cls: "warn" },
-  unknown: { label: "לא ידוע", cls: "muted" },
+  verified: { label: "אושר", cls: "ok" },
+  observed: { label: "מהשלט", cls: "ok" },
+  conflict: { label: "לבדוק", cls: "warn" },
+  unknown: { label: "", cls: "muted" },
 };
 
 function ago(ms: number): string {
@@ -56,7 +57,6 @@ export default function HanitiApp() {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
   const [edit, setEdit] = useState<null | "floor" | "zone" | "spot">(null);
-  const [showHistory, setShowHistory] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -187,15 +187,12 @@ export default function HanitiApp() {
     setEdit(null);
   }
 
-  if (!ready) return <div className="app"><div className="splash">חניתי</div></div>;
+  if (!ready) return <div className="app"><div className="splash"><Logo size={48} /></div></div>;
 
   return (
     <div className="app" dir="rtl" lang="he">
       <header className="top">
-        <div>
-          <p className="eyebrow">{new Date().toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h1>חניתי</h1>
-        </div>
+        <Logo />
         <button className="gear" onClick={() => setSettingsOpen(true)} aria-label="הגדרות ושמירה אוטומטית">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
@@ -205,36 +202,26 @@ export default function HanitiApp() {
 
       {!active && (
         <section className="card hero">
-          <div className="app-icon" aria-hidden><b>P</b></div>
-          <h2>איפה חניתי? כאן.</h2>
-          <p className="muted">כשאתם יוצאים מהרכב, לחצו פעם אחת ונשמור את המקום. את הקומה אפשר לבחור בנגיעה, בלי לצלם.</p>
+          <h2>שמרו את החניה</h2>
+          <p className="muted">לחיצה אחת כשיוצאים מהרכב.</p>
           <button className="primary big" onClick={() => saveParking()} disabled={saving}>
             {saving ? "מאתר מיקום…" : "שמרו חניה כאן"}
           </button>
-          <p className="small muted">המידע נשמר רק בטלפון שלכם.</p>
-          <button className="link small" onClick={() => setSettingsOpen(true)}>רוצים שזה יקרה לבד כשאתם יוצאים מהרכב? ←</button>
+          <button className="link small" onClick={() => setSettingsOpen(true)}>שמירה אוטומטית ←</button>
         </section>
       )}
 
       {active && (
         <section className="card">
           <ContextBanner s={active} here={here} onGuide={() => setGuide(true)}
-            onFound={async () => { await update({ ...active, status: "retrieved", retrievedAt: Date.now() }); setToast("מעולה, סימנו שמצאתם את הרכב"); }} />
-          {(active.placeName || active.address) && (
-            <div className="place">
-              {active.placeName && <strong>{active.placeName}</strong>}
-              {active.address && <div className="small muted">{active.address}</div>}
+            onFound={async () => { await update({ ...active, status: "retrieved", retrievedAt: Date.now() }); setToast("מעולה, מצאתם את הרכב"); }} />
+          <div className="place">
+            <strong>{active.placeName ?? "החניה שלכם"}</strong>
+            <div className="small muted">
+              {ago(active.parkedAt)}
+              {active.lat == null ? " · בלי מיקום" : active.accuracy && active.accuracy > 50 ? " · מיקום משוער" : ""}
+              {active.address ? ` · ${active.address}` : ""}
             </div>
-          )}
-          <div className="row between">
-            <div className="meta">
-              <div className="muted small">חניתם {ago(active.parkedAt)}{active.auto ? " · נשמר אוטומטית" : ""}</div>
-              <div className="small muted">
-                {active.lat == null ? "בלי מיקום GPS" : active.accuracy && active.accuracy > 50
-                  ? `מיקום משוער (±${active.accuracy} מ׳), ייתכן שזו כניסת החניון` : `מיקום GPS (±${active.accuracy ?? "?"} מ׳)`}
-              </div>
-            </div>
-            {active.colour && <span className="pill">צבע: {COLOUR_HE[active.colour] ?? active.colour}</span>}
           </div>
 
           <div className="fields">
@@ -246,18 +233,15 @@ export default function HanitiApp() {
                 <button key={k} className={`field ${k === "floor" ? "sign" : ""}`} onClick={() => setEdit(k)} aria-label={`עריכת ${k === "floor" ? "קומה" : k === "zone" ? "אזור" : "מספר חניה"}`}>
                   <span className="label">{k === "floor" ? "קומה" : k === "zone" ? "אזור" : "מספר"}</span>
                   <span className={`value ${v ? "" : "empty"} ${v && v.length > 3 ? "long" : ""}`} dir="ltr">{v ?? "—"}</span>
-                  <span className={`chip ${st.cls}`}>{st.label}</span>
+                  {st.label && <span className={`chip ${st.cls}`}>{st.label}</span>}
                 </button>
               );
             })}
           </div>
 
-          {active.floor.source !== "ocr" && active.floor.status !== "conflict" && (
-            <FloorPick current={display(active.floor)} onPick={(label) => saveEdit("floor", label)} />
-          )}
+          {!active.floor.value && <FloorPick onPick={(label) => saveEdit("floor", label)} />}
 
           {photoUrl && <img className="photo" src={photoUrl} alt="תמונת השלט ששמרתם" />}
-          {active.landmarks.length > 0 && <p className="small muted">ציוני דרך: {active.landmarks.join(" · ")}</p>}
 
           {ocr.busy && (
             <div className="progress" role="status">
@@ -269,91 +253,29 @@ export default function HanitiApp() {
 
           {prev && <MemoryCard prev={prev} onUse={() => useMemory(prev)} onDismiss={() => setMemoryDismissed(active.id)} />}
 
-          {!prev && !active.hasPhoto && !active.photoPromptDismissed && !ocr.busy && (
-            <div className="prompt">
-              <p>רוצים גם אזור ומספר? סריקה קצרה של השלט ונשמור הכל.</p>
-              <div className="row">
-                <button className="secondary" onClick={() => setScanOpen(true)}>סרקו את השלט</button>
-                <button className="link" onClick={() => update({ ...active, photoPromptDismissed: true })}>לא עכשיו</button>
-              </div>
-            </div>
-          )}
-
           <button className="primary big" onClick={() => setGuide(true)}>קחו אותי לרכב</button>
           <div className="row actions">
-            <button className="secondary" onClick={() => setScanOpen(true)} disabled={ocr.busy}>
-              {active.hasPhoto ? "סריקה נוספת" : "סרקו את השלט"}
+            <button className="secondary" onClick={() => setScanOpen(true)} disabled={ocr.busy}>סריקת שלט</button>
+            <button className="secondary" onClick={async () => { await update({ ...active, status: "retrieved", retrievedAt: Date.now() }); setGuide(false); setToast("מעולה, מצאתם את הרכב"); }}>
+              מצאתי
             </button>
-            <button className="secondary" onClick={async () => { await update({ ...active, status: "retrieved", retrievedAt: Date.now() }); setGuide(false); setToast("מעולה, סימנו שמצאתם את הרכב"); }}>
-              מצאתי את הרכב
-            </button>
-          </div>
-          <div className="row between">
-            <button className="link small" onClick={() => fileRef.current?.click()}>או בחרו תמונה קיימת</button>
-            <button className="link small" onClick={() => saveParking()}>חניתי במקום אחר, שמרו מחדש</button>
           </div>
         </section>
       )}
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
 
-      <h2 className="section-title">היסטוריה</h2>
-      <ul className="list">
-        <li>
-          <button className="disclosure" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}>
-            <span>{sessions.length ? `${sessions.length} חניות שמורות` : "עוד אין חניות"}</span>
-            <span className="muted" aria-hidden>{showHistory ? "⌃" : "⌄"}</span>
-          </button>
-        </li>
-        {showHistory && sessions.map((s) => (
-          <li key={s.id}>
-            <div className="meta">
-              <div>{new Date(s.parkedAt).toLocaleString("he-IL", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
-              <div className="small muted">{s.placeName ?? <span dir="ltr">{[display(s.floor), display(s.zone, "zone"), display(s.spot)].filter(Boolean).join(" · ") || "—"}</span>}</div>
-            </div>
-            <div className="row">
-              {s.status === "active" && <span className="pill">פעילה</span>}
-              <button className="link small danger" onClick={async () => { await deleteSession(s.id); await reload(); }}>מחיקה</button>
-            </div>
-          </li>
-        ))}
-        {showHistory && sessions.length > 0 && (
-          <li><button className="link small danger" onClick={async () => { if (confirmDelete()) { await deleteAll(); await reload(); } }}>מחיקת כל המידע מהטלפון</button></li>
-        )}
-      </ul>
-      <div style={{ height: 16 }} />
-
       <InstallHint />
-
-      <footer className="foot small muted">
-        המיקום והתמונות נשמרים רק בטלפון. גרסת ווב: שמירה בלחיצה אחת (זיהוי אוטומטי זמין רק באפליקציית iPhone).
-      </footer>
 
       {guide && active && <Guidance s={active} photoUrl={photoUrl} onClose={() => setGuide(false)} />}
       {edit && active && <EditDialog field={edit} initial={display(active[edit] as Field<string>) ?? ""} onSave={(v) => saveEdit(edit, v)} onClose={() => setEdit(null)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
       {scanOpen && <LiveScan smart={getSettings().smartReading && smartAvailable}
         onDone={async (photo, parsed, engine) => { setScanOpen(false); setOcr({ busy: true, progress: 1, msg: "שומר…" }); await applyReading(photo, parsed, engine); }}
-        onClose={() => setScanOpen(false)} />}
-      {settingsOpen && <SettingsSheet smartAvailable={smartAvailable} onClose={() => setSettingsOpen(false)} />}
+        onClose={() => setScanOpen(false)} onPickFile={() => { setScanOpen(false); fileRef.current?.click(); }} />}
+      {settingsOpen && <SettingsSheet smartAvailable={smartAvailable} onClose={() => setSettingsOpen(false)} onDeleteAll={async () => { await deleteAll(); await reload(); setToast("כל המידע נמחק"); }} />}
     </div>
   );
-}
-
-function confirmDelete(): boolean {
-  // Inline two-step confirmation without window.confirm (blocking dialogs are avoided).
-  const k = "haniti.confirmDelete";
-  const now = Date.now();
-  const last = Number(sessionStorage.getItem(k) ?? 0);
-  if (now - last < 5000) { sessionStorage.removeItem(k); return true; }
-  sessionStorage.setItem(k, String(now));
-  alertSoft("לחצו שוב תוך 5 שניות כדי למחוק הכל");
-  return false;
-}
-function alertSoft(msg: string) {
-  const el = document.createElement("div");
-  el.className = "toast"; el.textContent = msg; el.setAttribute("role", "status");
-  document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
 }
 
 function EditDialog({ field, initial, onSave, onClose }: { field: "floor" | "zone" | "spot"; initial: string; onSave: (v: string) => void; onClose: () => void }) {
@@ -427,7 +349,7 @@ function Guidance({ s, photoUrl, onClose }: { s: Session; photoUrl: string | nul
             </div>
           </div>
           <iframe className="map" title="מפת מיקום הרכב" src={l!.osmEmbed} loading="lazy" />
-          <p className="small muted">המפה נטענת מ-OpenStreetMap. כדי להציג אותה, מיקום החניה נשלח אליהם.</p>
+          <p className="small muted">המפה מ-OpenStreetMap, שמקבלים את מיקום החניה.</p>
           <div className="row nav">
             <a className="secondary" href={l!.waze} target="_blank" rel="noreferrer">Waze</a>
             <a className="secondary" href={l!.google} target="_blank" rel="noreferrer">Google Maps</a>
@@ -448,7 +370,7 @@ function Guidance({ s, photoUrl, onClose }: { s: Session; photoUrl: string | nul
         </div>
         {photoUrl && <img className="photo" src={photoUrl} alt="תמונת השלט" />}
         {s.landmarks.length > 0 && <p className="small">ציוני דרך: {s.landmarks.join(" · ")}</p>}
-        <p className="small muted">אין מפה פנימית מאומתת לחניון, ולכן אנחנו לא מציגים מסלול בתוך החניון. היעזרו בקומה, באזור ובתמונה.</p>
+        <p className="small muted">אין מפה מאומתת של החניון, לכן אין מסלול בפנים.</p>
       </section>
     </div>
   );
@@ -478,24 +400,22 @@ function InstallHint() {
       <div className="glyph" aria-hidden>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
       </div>
-      <div>
-      <strong>הוסיפו את חניתי למסך הבית</strong>
-      <p className="small">{ios ? "בספארי: כפתור השיתוף ↑ ← ״הוספה למסך הבית״." : "בתפריט הדפדפן: ״התקנת אפליקציה״ או ״הוספה למסך הבית״."} כך היא נפתחת כמו אפליקציה ועובדת גם בלי קליטה.</p>
-      <button className="link small" onClick={() => { localStorage.setItem("haniti.installHintDismissed", "1"); setShow(false); }}>הבנתי</button>
+      <div className="grow">
+        <strong>הוסיפו למסך הבית</strong>
+        <p className="small muted">{ios ? "שיתוף ← הוספה למסך הבית" : "תפריט ← התקנת אפליקציה"}</p>
       </div>
+      <button className="link small" onClick={() => { localStorage.setItem("haniti.installHintDismissed", "1"); setShow(false); }}>הבנתי</button>
     </section>
   );
 }
 
 const FLOORS = ["-4", "-3", "-2", "-1", "0", "1", "2"];
-function FloorPick({ current, onPick }: { current: string | null; onPick: (label: string) => void }) {
+function FloorPick({ onPick }: { onPick: (label: string) => void }) {
   return (
     <div className="quick">
-      <p className="quick-label">{current ? "קומה נבחרה. לשנות?" : "באיזו קומה חניתם?"}</p>
+      <p className="quick-label">באיזו קומה?</p>
       <div className="chips" dir="ltr" role="group" aria-label="בחירת קומה">
-        {FLOORS.map((f) => (
-          <button key={f} className={`chipbtn ${current === f ? "on" : ""}`} aria-pressed={current === f} onClick={() => onPick(f)}>{f}</button>
-        ))}
+        {FLOORS.map((f) => <button key={f} className="chipbtn" onClick={() => onPick(f)}>{f}</button>)}
       </div>
     </div>
   );

@@ -11,8 +11,7 @@
     "test:parser": "node --experimental-strip-types --no-warnings tests/parser.test.mts"
   },
   "dependencies": {
-    "@fontsource-variable/rubik": "^5.3.1",
-    "@fontsource/unbounded": "^5.3.1",
+    "@fontsource-variable/assistant": "^5.3.1",
     "@tesseract.js-data/eng": "^1.0.0",
     "@tesseract.js-data/heb": "^1.0.0",
     "next": "^15.1.0",

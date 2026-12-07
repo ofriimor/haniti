@@ -1,0 +1,77 @@
+# Local / pilot environment. NOT executed in the build workspace (no Docker daemon there).
+# Usage: cp .env.example .env && docker compose up --build
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: parktrace
+      POSTGRES_USER: parktrace
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parktrace -d parktrace"]
+      interval: 5s
+      retries: 20
+    ports: ["127.0.0.1:5432:5432"]
+
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    env_file: .env
+    environment:
+      PARKTRACE_ENABLE_POSTGIS: "true"
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      PARKTRACE_ENABLE_POSTGIS: "true"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/v1/health/ready').status==200 else 1)"]
+      interval: 10s
+      retries: 10
+
+  admin:
+    build: ./apps/admin
+    environment:
+      PARKTRACE_API_URL: http://api:8000
+      PARKTRACE_ADMIN_TOKEN: ${PARKTRACE_ADMIN_TOKEN:?set in .env}
+      PARKTRACE_REPORTS_DIR: /reports
+    volumes:
+      - ./reports:/reports:ro
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:3000:3000"]
+
+  backup:
+    image: postgis/postgis:16-3.4
+    entrypoint: ["/bin/sh", "/backup/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: parktrace
+      PGDATABASE: parktrace
+      PGPASSWORD_FILE: /run/secrets/db_password
+      BACKUP_RETENTION_DAYS: "14"
+    secrets: [db_password]
+    volumes:
+      - ./infrastructure/backup:/backup:ro
+      - backups:/backups
+    depends_on:
+      db: {condition: service_healthy}
+    profiles: ["ops"]   # docker compose --profile ops run --rm backup
+
+secrets:
+  db_password:
+    file: ./infrastructure/secrets/db_password.txt   # create locally; never commit
+
+volumes:
+  pgdata: {}
+  backups: {}

@@ -1,0 +1,80 @@
+# XcodeGen spec — generate the Xcode project on macOS with:  brew install xcodegen && xcodegen generate
+# NOT generated or built in the Linux build workspace (no Xcode). See docs/IOS_BUILD.md.
+name: ParkTrace
+options:
+  bundleIdPrefix: com.parktrace
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: he
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    SWIFT_STRICT_CONCURRENCY: complete
+    DEVELOPMENT_TEAM: ""          # set your team
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  ParkTraceCore:
+    path: ParkTraceCore
+targets:
+  ParkTrace:
+    type: application
+    platform: iOS
+    sources:
+      - path: ParkTrace
+    dependencies:
+      - package: ParkTraceCore
+      - target: ParkTraceWidget
+    entitlements:
+      path: ParkTrace/ParkTrace.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.parktrace.shared]
+        keychain-access-groups: [$(AppIdentifierPrefix)com.parktrace.shared]
+    info:
+      path: ParkTrace/Info.plist
+      properties:
+        CFBundleDisplayName: ParkTrace
+        CFBundleDevelopmentRegion: he
+        CFBundleLocalizations: [he, en]
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [parktrace]
+        UILaunchScreen: {}
+        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: "ParkTrace שומרת את מיקום הרכב כשאתם חונים, כדי שתוכלו לחזור אליו. המיקום נשמר במכשיר שלכם."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "כדי לזהות חניה אוטומטית גם כשהאפליקציה סגורה, ParkTrace צריכה גישה למיקום תמיד. אפשר לסרב ולשמור חניה ידנית."
+        NSMotionUsageDescription: "ParkTrace משתמשת בנתוני תנועה כדי לזהות מתי סיימתם לנסוע והתחלתם ללכת, ובמדידת גובה כדי להעריך את קומת החניון."
+        NSCameraUsageDescription: "צילום של שלט החניה עוזר לזכור קומה, אזור ומספר חניה. התמונה נשארת במכשיר."
+        ITSAppUsesNonExemptEncryption: false
+  ParkTraceWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ParkTraceWidget
+    dependencies:
+      - package: ParkTraceCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: ParkTraceWidget/ParkTraceWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.parktrace.shared]
+    info:
+      path: ParkTraceWidget/Info.plist
+      properties:
+        CFBundleDisplayName: ParkTrace
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  ParkTraceUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ParkTraceUITests]
+    dependencies:
+      - target: ParkTrace
+schemes:
+  ParkTrace:
+    build:
+      targets: {ParkTrace: all, ParkTraceWidget: all}
+    test:
+      targets: [ParkTraceUITests]
+      gatherCoverageData: true

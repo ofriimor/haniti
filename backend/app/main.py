@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from fastapi import FastAPI
+import logging
+import time
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import install_error_handlers
@@ -32,6 +35,20 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(routes_public.router)
     app.include_router(routes_user.router)
     app.include_router(routes_admin.router)
+    access = logging.getLogger("parktrace.access")
+
+    @app.middleware("http")
+    async def access_log(request: Request, call_next):  # noqa: ANN001, ANN202
+        """Replaces uvicorn's access log (run with --no-access-log): logs the ROUTE TEMPLATE only,
+        never the raw path or query string, because those can contain coordinates or ids."""
+        t0 = time.perf_counter()
+        response = await call_next(request)
+        route = request.scope.get("route")
+        access.info("request", extra={"fields": {
+            "method": request.method, "route": getattr(route, "path", "unmatched"),
+            "status": response.status_code, "ms": round((time.perf_counter() - t0) * 1000, 1)}})
+        return response
+
     setup_tracing(app, s.otel_enabled)
     return app
 

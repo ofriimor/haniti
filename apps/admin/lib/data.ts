@@ -25,13 +25,15 @@ async function api<T>(p: string): Promise<T | null> {
 
 /** Reads the latest local report written by scripts/run_evaluation.py (repo/reports). */
 export async function latestReport(): Promise<{ report: Report | null; origin: string }> {
-  const dir = process.env.PARKTRACE_REPORTS_DIR ?? path.resolve(process.cwd(), "../../reports");
+  // Vercel/serverless: reports are copied into ./data at build time (scripts/copy-reports.mjs),
+  // because files outside the project root are not shipped with the deployment.
+  const dir = process.env.PARKTRACE_REPORTS_DIR ?? path.join(process.cwd(), "data");
   try {
     const files = (await fs.readdir(dir)).filter((f) => f.startsWith("evaluation_") && f.endsWith(".json"));
     if (!files.length) return { report: null, origin: dir };
     const stats = await Promise.all(files.map(async (f) => ({ f, m: (await fs.stat(path.join(dir, f))).mtimeMs })));
     const newest = stats.sort((a, b) => b.m - a.m)[0].f;
-    return { report: JSON.parse(await fs.readFile(path.join(dir, newest), "utf8")) as Report, origin: `file: reports/${newest}` };
+    return { report: JSON.parse(await fs.readFile(path.join(dir, newest), "utf8")) as Report, origin: `file: ${newest}` };
   } catch { return { report: null, origin: dir }; }
 }
 

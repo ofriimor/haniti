@@ -36,3 +36,10 @@ Palette: Ivory Buff #EBD3A2, English Red #D96629, Black #111314. Red is a fill c
 
 ### Typeface update (2026-12-07, late)
 User asked for a face like **Telem FL** (heavy, wide, squared Hebrew + wide grotesque Latin). No open-licensed copy was found, so it is not bundled. Closest free (OFL) match after a side-by-side render on the specimen colours: **Rubik 800** for Hebrew headings (Rubik variable for body) and **Unbounded 700/800** for Latin and codes (floor / zone / spot, distance, chips, icon). Replaces Orbitron. To use Telem itself: buy a webfont licence, add the .woff2 files under `apps/admin/public/fonts/`, and point `--font` / `--font-sign` at it.
+
+### Final pass (2026-12-07, night) — supersedes the typeface notes above
+- Font: **Assistant** only (self-hosted, `@fontsource-variable/assistant`). Rubik / Orbitron / Unbounded removed at the user's request.
+- Palette, four colours, each with one job: Ivory Buff #EBD3A2 (light ground; text in dark mode), English Red #D96629 (actions, floor tile, logo pin; always black text on it), Black #111314 (text; dark ground), Sage #A2B0AD (secondary buttons, floor chips, status chips; black text 8.3:1).
+- Logo: wordmark "חנית" with a red map pin as the final yod (`components/Logo.tsx`). Replaces the text title and the "P" tile. Home-screen icon = the pin on Ivory Buff.
+- Less text: no history list (user request), no footer, short status chips (מהשלט / אושר / לבדוק; nothing when unknown), floor chips only while the floor is unknown. "Delete all data" moved to Settings (two taps). "From gallery" moved into the scanner.
+- iPhone: safe-area insets on all sides, no double-tap zoom on buttons, no text-size inflation, no overscroll bounce on the page.

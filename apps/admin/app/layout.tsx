@@ -1,6 +1,4 @@
-import "@fontsource-variable/rubik";
-import "@fontsource/unbounded/700.css";
-import "@fontsource/unbounded/800.css";
+import "@fontsource-variable/assistant";
 import "./globals.css";
 import "./app.css";
 import type { Metadata, Viewport } from "next";
@@ -16,7 +14,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F6EEDC" }, { media: "(prefers-color-scheme: dark)", color: "#111314" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#EBD3A2" }, { media: "(prefers-color-scheme: dark)", color: "#111314" }],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

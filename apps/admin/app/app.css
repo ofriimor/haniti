@@ -1,31 +1,34 @@
 /* ───────────────────────────────────────────────────────────────
    Haniti — consumer app, Apple-ecosystem look (iOS 17/18 grammar):
    grouped background, inset rounded sections, large title, system
-   tint, materials for sheets/toasts. Fonts: Rubik (Hebrew, heavy weights for headings) + Unbounded (wide Latin for codes) — closest free match to Telem FL, self-hosted.
+   tint, materials for sheets/toasts. Font: Assistant (self-hosted).
    All colours are tokens below — swap the palette in one place.
    ─────────────────────────────────────────────────────────────── */
-/* Palette: Ivory Buff #EBD3A2 · English Red #D96629 · Black #111314.
-   Rules: red is a FILL colour (buttons, the floor "sign" tile) and always
-   carries black text (5.2:1, the same pairing as real Israeli garage signs).
-   Red as TEXT uses the deepened --tint-ink (5.4:1 on ivory). Ivory Buff is
-   the secondary fill; page and cards are lighter steps of the same ivory. */
+/* Palette (all four used with a job each):
+   Ivory Buff #EBD3A2 — the ground (light page) and the text colour in dark mode
+   English Red #D96629 — action: primary button, floor "sign" tile, logo pin. Always black text on it (5.2:1)
+   Black #111314      — text in light mode, the ground in dark mode
+   Sage #A2B0AD       — secondary actions, floor chips, status chips (black on sage 8.3:1)
+   Red used as text is deepened (#9A4116 on cream 6.3:1 / #EE8A52 on black). */
 .app, .sheet-backdrop, .overlay, .toast, .scan {
-  --buff: #EBD3A2; --red: #D96629; --black: #111314;
+  --buff: #EBD3A2; --red: #D96629; --black: #111314; --sage: #A2B0AD;
   --tint: var(--red); --on-tint: var(--black);
-  --tint-ink: #A8481A;                 /* red used as text/link/icon */
-  --tint-soft: rgba(217,102,41,.13);
-  --fill-2: var(--buff); --on-fill-2: var(--black);
-  --ok: #2F7D4A; --ok-soft: rgba(47,125,74,.13);
-  --warn: #B42318; --warn-soft: rgba(180,35,24,.11);
-  --danger: #B42318;
-  --bg: #F6EEDC; --surface: #FFFBF3; --surface-2: #F3E7CB;
-  --label: var(--black); --label-2: rgba(17,19,20,.62); --label-3: rgba(17,19,20,.28);
-  --fill: rgba(17,19,20,.07); --sep: rgba(17,19,20,.12);
-  --material: rgba(255,251,243,.8);
-  --shadow: 0 1px 0 rgba(17,19,20,.03), 0 10px 26px rgba(120,80,20,.07);
-  --r-lg: 22px; --r-md: 14px; --r-sm: 10px;
-  --font: "Rubik Variable", "Rubik", -apple-system, system-ui, sans-serif;
-  --font-sign: "Unbounded", "Rubik Variable", sans-serif;   /* wide heavy Latin/numbers (Telem-like) */
+  --tint-ink: #9A4116;
+  --tint-soft: rgba(217,102,41,.14);
+  --fill-2: var(--sage); --on-fill-2: var(--black);
+  --sage-soft: rgba(162,176,173,.38);
+  --ok: #2B3A37; --ok-soft: rgba(162,176,173,.45);
+  --warn: #9A2A12; --warn-soft: rgba(217,102,41,.18);
+  --danger: #A8261A;
+  --bg: var(--buff); --surface: #FFF8EA; --surface-2: #F4EAD4;
+  --label: var(--black); --label-2: rgba(17,19,20,.6); --label-3: rgba(17,19,20,.25);
+  --fill: var(--sage-soft); --sep: rgba(17,19,20,.1);
+  --material: rgba(255,248,234,.82);
+  --logo-hole: var(--buff);
+  --shadow: 0 1px 0 rgba(17,19,20,.03), 0 12px 28px rgba(90,60,10,.10);
+  --r-lg: 24px; --r-md: 16px; --r-sm: 10px;
+  --font: "Assistant Variable", "Assistant", -apple-system, system-ui, sans-serif;
+  --font-sign: var(--font);
   font-family: var(--font);
   color: var(--label);
   -webkit-font-smoothing: antialiased;
@@ -33,34 +36,42 @@
 @media (prefers-color-scheme: dark) {
   .app, .sheet-backdrop, .overlay, .toast, .scan {
     --tint-ink: #EE8A52; --tint-soft: rgba(217,102,41,.2);
-    --fill-2: rgba(235,211,162,.13); --on-fill-2: #F3E6C8;
-    --ok: #6BCB8B; --ok-soft: rgba(107,203,139,.16);
-    --warn: #FF8A7A; --warn-soft: rgba(255,138,122,.15); --danger: #FF8A7A;
-    --bg: #111314; --surface: #1C1F21; --surface-2: #272A2C;
-    --label: #F3E6C8; --label-2: rgba(243,230,200,.62); --label-3: rgba(243,230,200,.28);
-    --fill: rgba(243,230,200,.09); --sep: rgba(243,230,200,.12);
-    --material: rgba(28,31,33,.82);
+    --sage-soft: rgba(162,176,173,.18);
+    --ok: #C9D3D0; --ok-soft: rgba(162,176,173,.2);
+    --warn: #F3A27A; --warn-soft: rgba(217,102,41,.22); --danger: #F08B7A;
+    --bg: var(--black); --surface: #1C1F21; --surface-2: #26292B;
+    --label: var(--buff); --label-2: rgba(235,211,162,.6); --label-3: rgba(235,211,162,.25);
+    --sep: rgba(235,211,162,.12);
+    --material: rgba(28,31,33,.85);
+    --logo-hole: var(--black);
     --shadow: none;
   }
 }
-body:has(.app) { background: #F6EEDC; }
+html { -webkit-text-size-adjust: 100%; }
+body:has(.app) { background: #EBD3A2; overscroll-behavior-y: none; }
 @media (prefers-color-scheme: dark) { body:has(.app) { background: #111314; } }
 
-.app { max-width: 540px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); background: var(--bg); min-height: 100dvh; font-size: 17px; line-height: 1.4; }
+.app { max-width: 540px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: var(--bg); min-height: 100dvh; font-size: 17px; line-height: 1.4; }
+.app button, .sheet button, .overlay button { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .app *:focus-visible { outline: 3px solid var(--tint-ink); outline-offset: 2px; }
-.splash { display: grid; place-items: center; height: 70vh; font-size: 34px; font-weight: 800; color: var(--label); letter-spacing: -.5px; }
+.splash { display: grid; place-items: center; height: 70vh; }
+
+/* ── Logo: "חנית" + pin as the final yod ── */
+.logo { display: inline-flex; align-items: flex-start; font-family: var(--font); font-weight: 800; line-height: 1; letter-spacing: -.035em; color: var(--label); }
+.logo-word { display: block; }
+.logo-pin { width: .36em; height: .5em; margin-top: .12em; margin-inline-start: .03em; flex: none; filter: drop-shadow(0 2px 3px rgba(217,102,41,.35)); }
 
 /* ── Large title header ── */
-.app header.top { background: none; color: inherit; padding: 0; display: flex; align-items: flex-end; justify-content: space-between; margin: 10px 4px 14px; }
+.app header.top { background: none; color: inherit; padding: 0; display: flex; align-items: center; justify-content: space-between; margin: 8px 4px 18px; }
 .eyebrow { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--label-2); }
-.top h1 { margin: 0; font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -.3px; color: var(--label); }
-.gear { all: unset; cursor: pointer; width: 36px; height: 36px; border-radius: 50%; background: var(--fill); color: var(--label); display: grid; place-items: center; margin-bottom: 4px; }
+.top h1 { display: none; margin: 0; font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -.3px; color: var(--label); }
+.gear { all: unset; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); color: var(--label); display: grid; place-items: center; box-shadow: var(--shadow); }
 
 /* ── Sections (inset grouped) ── */
 .app .card, .overlay .card { background: var(--surface); border: 0; border-radius: var(--r-lg); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
 .section-title { font-size: 13px; font-weight: 700; color: var(--label-2); margin: 22px 20px 6px; }
-.hero { text-align: center; padding: 30px 20px 22px; }
-.hero h2 { margin: 14px 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -.2px; }
+.hero { text-align: center; padding: 34px 22px 18px; }
+.hero h2 { margin: 0 0 4px; font-size: 28px; font-weight: 800; letter-spacing: -.3px; }
 .hero p { margin: 0 auto; max-width: 34ch; }
 .app-icon { width: 76px; height: 76px; margin: 0 auto; border-radius: 18px; display: grid; place-items: center; color: var(--black);
   background: var(--red); box-shadow: 0 10px 24px rgba(217,102,41,.35), inset 0 1px 0 rgba(255,255,255,.25); }
@@ -87,8 +98,8 @@ body:has(.app) { background: #F6EEDC; }
 .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 6px; }
 .field { background: var(--surface-2); border: 0; border-radius: 18px; padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 112px; color: var(--label); transition: transform .12s ease; }
 .field .label { font-size: 13px; font-weight: 700; color: var(--label-2); }
-.field .value { font-family: var(--font-sign); font-size: 30px; font-weight: 800; line-height: 1.3; letter-spacing: -.5px; }
-.field .value.long { font-size: 22px; }
+.field .value { font-family: var(--font-sign); font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.field .value.long { font-size: 30px; }
 /* The floor tile is a miniature of the real sign: red plate, black type, rule under the label. */
 .field.sign { background: var(--red); color: var(--black); }
 .field.sign .label { color: rgba(17,19,20,.75); border-bottom: 2px solid var(--black); padding-bottom: 2px; align-self: stretch; text-align: center; margin: 0 10px; }
@@ -106,7 +117,7 @@ body:has(.app) { background: #F6EEDC; }
 .quick-label { font-size: 15px; font-weight: 700; margin: 0 2px 8px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
-.chipbtn { flex: none; min-width: 48px; height: 44px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--label); font-family: var(--font-sign); font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; transition: transform .12s ease; }
+.chipbtn { flex: none; min-width: 48px; height: 44px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--label); font-family: var(--font-sign); font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; transition: transform .12s ease; }
 .chipbtn.on { background: var(--tint); color: var(--on-tint); }
 
 .photo { width: 100%; max-height: 260px; object-fit: cover; border-radius: var(--r-md); margin-top: 10px; display: block; }
@@ -122,7 +133,7 @@ body:has(.app) { background: #F6EEDC; }
 
 /* ── Place header inside the parking card ── */
 .place { margin-bottom: 10px; }
-.place strong { font-size: 22px; font-weight: 800; letter-spacing: -.2px; display: block; }
+.place strong { font-size: 24px; font-weight: 800; letter-spacing: -.2px; display: block; }
 .place-line { margin: 0 4px 14px; }
 
 /* ── Context banner (distance / found it?) ── */
@@ -137,7 +148,8 @@ body:has(.app) { background: #F6EEDC; }
 .list .disclosure { all: unset; cursor: pointer; display: flex; width: 100%; justify-content: space-between; align-items: center; font-weight: 700; }
 .history { list-style: none; padding: 0; margin: 0; }
 
-.hint { display: flex; gap: 14px; align-items: flex-start; }
+.hint { display: flex; gap: 14px; align-items: center; padding: 14px 16px; }
+.hint .grow { flex: 1; } .hint .grow p { margin: 0; }
 .hint .glyph { flex: none; width: 40px; height: 40px; border-radius: 11px; background: var(--tint-soft); color: var(--tint-ink); display: grid; place-items: center; }
 .hint p { margin: 4px 0; }
 .foot { text-align: center; padding: 10px 16px; font-size: 13px; color: var(--label-2); }
@@ -176,7 +188,7 @@ body:has(.app) { background: #F6EEDC; }
 .compass { display: flex; align-items: center; gap: 18px; }
 .dial { width: 104px; height: 104px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; flex: none; }
 .needle { color: var(--tint-ink); transition: transform .15s linear; display: grid; }
-.dist { font-family: var(--font-sign); font-size: 32px; font-weight: 800; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.dist { font-family: var(--font-sign); font-size: 40px; font-weight: 800; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .map { width: 100%; height: 240px; border: 0; border-radius: var(--r-md); margin-top: 16px; display: block; }
 .nav { margin-top: 12px; }
 .nav a { flex: 1; }

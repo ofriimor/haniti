@@ -10,7 +10,7 @@ export default async function Metrics({ searchParams }: { searchParams: Promise<
   if (!report) return <Shell lang={lang}><div className="card">{t(lang, "noData")}</div></Shell>;
   return (
     <Shell lang={lang}>
-      <div className="banner" role="note">{report.banner}</div>
+      <div className="banner" role="note" dir="auto">{report.banner}</div>
       <table>
         <thead><tr><th>{t(lang, "metric")}</th><th>{t(lang, "segment")}</th><th>{t(lang, "n")}</th><th>{t(lang, "value")}</th><th>{t(lang, "ci")}</th><th>{t(lang, "definition")}</th></tr></thead>
         <tbody>

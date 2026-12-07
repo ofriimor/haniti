@@ -24,7 +24,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const get = (name: string, seg = "all") => report.metrics.find((m) => m.name === name && m.segment === seg);
   return (
     <Shell lang={lang}>
-      <div className="banner" role="note">{report.banner}</div>
+      <div className="banner" role="note" dir="auto">{report.banner}</div>
       <p className="muted">{t(lang, "source")}: <code>{origin}</code> · run <code>{report.run_id}</code> · <span className="pill">{report.data_kind}</span></p>
       <div className="grid">
         <Kpi label="Parking detection precision" m={get("parking_detection_precision")} />

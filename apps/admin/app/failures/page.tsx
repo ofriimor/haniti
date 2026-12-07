@@ -11,7 +11,7 @@ export default async function Failures({ searchParams }: { searchParams: Promise
   const byType = report.failures.reduce<Record<string, number>>((acc, f) => ({ ...acc, [f.type]: (acc[f.type] ?? 0) + 1 }), {});
   return (
     <Shell lang={lang}>
-      <div className="banner" role="note">{report.banner}</div>
+      <div className="banner" role="note" dir="auto">{report.banner}</div>
       <div className="grid">{Object.entries(byType).map(([k, v]) => (
         <div className="card kpi" key={k}><div className="label">{k}</div><div className="value ltr">{v}</div></div>))}
       </div>

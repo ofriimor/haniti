@@ -4,6 +4,9 @@
 
 > **Status (2026-12-07):** backend, engine, providers, evaluation harness and admin dashboard are implemented and tested on Linux (98 tests). The **iOS app source is complete but has not been compiled** (no Xcode in the build environment) — see `docs/IOS_BUILD.md`. All accuracy numbers in this repo are from **synthetic** replays and are not evidence of real-world performance.
 
+## Try it now
+**https://haniti.vercel.app**: the mobile web app (Hebrew, add it to your home screen). Save parking in one tap, photograph the floor sign (read on the phone, never uploaded), get walked back to the car. The internal evaluation dashboard is at `/admin`.
+
 ## What it does
 - **Zero-touch capture** via a CarPlay-disconnect Shortcut (`SaveParkingIntent`) or motion heuristics (drive → stop → walk), with one-tap manual save as fallback.
 - **One photo of the sign → floor/zone/spot** via on-device OCR + a deterministic Hebrew/English signage parser that rejects licence plates.
@@ -15,7 +18,7 @@
 ## Repo map
 ```
 apps/ios/            SwiftUI app, widget, App Intents, HanitiCore (pure-Swift engine + tests)   [unverified build]
-apps/admin/          Next.js evaluation dashboard (RTL, aggregates only)                          [builds]
+apps/admin/          Next.js: consumer PWA at / + evaluation dashboard at /admin                  [deployed on Vercel]
 backend/             FastAPI modular monolith: engine, providers, API, migrations, tests           [98 tests pass]
 packages/contracts/  JSON schema + shared test vectors used by BOTH Python and Swift tests
 packages/schemas/    Generated OpenAPI

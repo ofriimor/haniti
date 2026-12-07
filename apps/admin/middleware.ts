@@ -16,4 +16,5 @@ export function middleware(req: NextRequest) {
   });
 }
 
-export const config = { matcher: "/((?!_next/static|_next/image|favicon.ico).*)" };
+// Only the internal dashboard is protected; the consumer app at "/" is public.
+export const config = { matcher: ["/admin", "/admin/:path*"] };

@@ -14,3 +14,4 @@ apps/admin/out/
 DerivedData/
 .build/
 .DS_Store
+apps/admin/public/tesseract/

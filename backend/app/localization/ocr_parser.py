@@ -106,7 +106,7 @@ class SignageParser:
                 if line.text.strip():
                     out.rejected.append({"text": line.text, "reason": "low_ocr_confidence"})
                 continue
-            text = self._strip_plates(normalise(line.text), line.text, out)
+            text = self._strip_plates(self._fix_reversed_hebrew(normalise(line.text)), line.text, out)
             if not text:
                 continue
             self._parse_line(text, line.confidence, out)
@@ -114,6 +114,23 @@ class SignageParser:
         return out
 
     # ------------------------------------------------------------------ internals
+    def _fix_reversed_hebrew(self, text: str) -> str:
+        """Some OCR engines emit Hebrew words in visual (reversed) order, e.g. 'המוק' for 'קומה'.
+        A Hebrew token is flipped only when its reverse is a known signage keyword and it is not one itself."""
+        finals = str.maketrans("ךםןףץ", "כמנפצ")
+        lex = {w.translate(finals) for w in (*self.r.floor_words, *self.r.minus_words, *self.r.zone_words,
+                                              *self.r.spot_words, *self.r.elevator_words, *self.r.colour_words)
+               if HEBREW.search(w)}
+
+        def fix(m: re.Match[str]) -> str:
+            tok = m.group(0)
+            if tok.translate(finals) in lex:
+                return tok
+            rev = tok[::-1]
+            return rev if rev.translate(finals) in lex else tok
+
+        return re.sub(r"[\u05d0-\u05ea]{2,}", fix, text)
+
     def _strip_plates(self, text: str, raw: str, out: ParsedSignage) -> str:
         def is_plate(tok: str) -> bool:
             compact = tok.strip()

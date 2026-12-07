@@ -97,7 +97,7 @@ public final class SignageParser: @unchecked Sendable {
                 if !trimmed.isEmpty { out.rejected.append((line.text, "low_ocr_confidence")) }
                 continue
             }
-            let text = stripPlates(Self.normalise(line.text), &out)
+            let text = stripPlates(fixReversedHebrew(Self.normalise(line.text)), &out)
             if text.isEmpty { continue }
             parseLine(text, line.confidence, &out)
         }
@@ -106,6 +106,23 @@ public final class SignageParser: @unchecked Sendable {
     }
 
     // MARK: - internals
+    /// OCR may emit Hebrew in visual (reversed) order; flip a token only if its reverse is a known keyword.
+    private func fixReversedHebrew(_ text: String) -> String {
+        let finals: [Character: Character] = ["ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ"]
+        func unfinal(_ s: String) -> String { String(s.map { finals[$0] ?? $0 }) }
+        let words = r.floorWords + r.minusWords + r.zoneWords + r.spotWords + r.elevatorWords + Array(r.colourWords.keys)
+        let lex = Set(words.filter { $0.unicodeScalars.contains { (0x05D0...0x05EA).contains($0.value) } }.map(unfinal))
+        let ns = text as NSString
+        var out = text
+        let rx = try! NSRegularExpression(pattern: "[\\x{05D0}-\\x{05EA}]{2,}")
+        for m in rx.matches(in: text, range: NSRange(location: 0, length: ns.length)).reversed() {
+            let tok = ns.substring(with: m.range)
+            if lex.contains(unfinal(tok)) { continue }
+            let rev = String(tok.reversed())
+            if lex.contains(unfinal(rev)) { out = (out as NSString).replacingCharacters(in: m.range, with: rev) }
+        }
+        return out
+    }
     private func isPlate(_ s: String) -> Bool {
         let ns = s.trimmingCharacters(in: .whitespaces) as NSString
         return plates.contains { $0.firstMatch(in: ns as String, range: NSRange(location: 0, length: ns.length)) != nil }

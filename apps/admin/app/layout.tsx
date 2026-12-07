@@ -1,9 +1,21 @@
 import "./globals.css";
+import "./app.css";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-export const metadata = { title: "Haniti Admin", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "חניתי",
+  description: "איפה חניתי? כאן. שומרים את מקום החניה בלחיצה אחת וקוראים את שלט הקומה מתמונה.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "חניתי", statusBarStyle: "default" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+};
 
-// Language/direction are applied per page (dir="rtl" Hebrew default, ?lang=en for LTR English).
+export const viewport: Viewport = {
+  width: "device-width", initialScale: 1, viewportFit: "cover",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F7F7F2" }, { media: "(prefers-color-scheme: dark)", color: "#111613" }],
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="he" dir="rtl">

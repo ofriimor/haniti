@@ -153,43 +153,41 @@ export function SettingsSheet({ smartAvailable, onClose, onDeleteAll }: { smartA
   const url = `${APP_URL}/?save=1`;
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet tall" onClick={(e) => e.stopPropagation()}>
-        <h3>הגדרות</h3>
+      <div className="sheet tall" role="dialog" aria-label="הגדרות" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head">
+          <h3>הגדרות</h3>
+          <button className="link done" onClick={onClose}>סיום</button>
+        </div>
 
         <section className="set">
-          <strong>שמירה אוטומטית כשיוצאים מהרכב</strong>
-          <p className="small muted">אוטומציה באייפון פותחת את חניתי כשהרכב נכבה, והחניה נשמרת לבד.</p>
+          <strong>שמירה אוטומטית</strong>
+          <p className="small muted">החניה נשמרת לבד כשהרכב נכבה.</p>
           <ol className="small steps">
-            <li>פתחו את אפליקציית <b>קיצורים</b> ← <b>אוטומציה</b> ← <b>+</b></li>
-            <li>בחרו <b>CarPlay</b> ← <b>מתנתק</b> (או <b>Bluetooth</b> ← הרכב שלכם ← מתנתק)</li>
-            <li>בחרו <b>הרץ מיד</b></li>
-            <li>פעולה: <b>פתח כתובות URL</b>, והדביקו את הכתובת:</li>
+            <li>אפליקציית <b>קיצורים</b> ← <b>אוטומציה</b> ← <b>+</b></li>
+            <li><b>CarPlay</b> ← <b>מתנתק</b> (או <b>Bluetooth</b> של הרכב)</li>
+            <li><b>הרץ מיד</b></li>
+            <li>פעולה: <b>פתח כתובות URL</b> והדביקו את הכתובת</li>
           </ol>
-          <div className="row">
-            <code className="url" dir="ltr">{url}</code>
-            <button className="secondary" onClick={async () => { await navigator.clipboard?.writeText(url); setCopied(true); }}>{copied ? "הועתק ✓" : "העתקה"}</button>
-          </div>
-          <p className="small muted">עם CarPlay זה רץ בלי לשאול. עם Bluetooth האייפון עשוי לבקש אישור. צריך לאשר לחניתי גישה למיקום פעם אחת.</p>
+          <button className="secondary wide" onClick={async () => { await navigator.clipboard?.writeText(url); setCopied(true); }}>
+            {copied ? "הכתובת הועתקה ✓" : "העתקת הכתובת"}
+          </button>
         </section>
 
-        <section className="set">
-          <label className="row between">
-            <span><strong>קריאה חכמה של שלטים</strong><br /><span className="small muted">
-              קריאה מדויקת יותר בתאורה חלשה. התמונה נשלחת לקריאה בלבד ולא נשמרת.
-            </span></span>
-            <input type="checkbox" disabled={!smartAvailable} checked={st.smartReading && smartAvailable}
-              onChange={(e) => { const n = { ...st, smartReading: e.target.checked }; setSt(n); setSettings(n); }} />
-          </label>
-          {!smartAvailable && <p className="small note warn">עוד לא הופעל בשרת (חסר מפתח API).</p>}
-        </section>
+        {smartAvailable && (
+          <section className="set">
+            <label className="toggle-row">
+              <span><strong>קריאה חכמה של שלטים</strong><br /><span className="small muted">מדויק יותר בתאורה חלשה. התמונה לא נשמרת.</span></span>
+              <input type="checkbox" checked={st.smartReading}
+                onChange={(e) => { const n = { ...st, smartReading: e.target.checked }; setSt(n); setSettings(n); }} />
+            </label>
+          </section>
+        )}
 
         <section className="set">
           <button className="link danger" onClick={async () => { if (!armed) { setArmed(true); return; } await onDeleteAll(); onClose(); }}>
             {armed ? "לחצו שוב כדי למחוק הכל" : "מחיקת כל המידע מהטלפון"}
           </button>
         </section>
-
-        <button className="primary" onClick={onClose}>סגירה</button>
       </div>
     </div>
   );

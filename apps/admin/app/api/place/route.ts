@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 const UA = "Haniti/0.2 (https://haniti.vercel.app; parking-location app)";
 
-type Facility = { name: string; distanceM: number; underground: boolean; levels: number | null; source: "openstreetmap" };
+type Facility = { name: string; distanceM: number; underground: boolean; levels: number | null; source: "tel_aviv" | "openstreetmap"; status: string | null };
 
 function dist(a: number, b: number, c: number, d: number) {
   const R = 6371008.8, r = Math.PI / 180;
@@ -13,38 +13,48 @@ function dist(a: number, b: number, c: number, d: number) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
-let lastOverpassStatus = "unused";
+let lastLookup = "none";
 
-async function overpass(q: string): Promise<{ elements?: unknown[] } | null> {
-  for (const url of OVERPASS) {
+/** Tel Aviv-Yafo municipal GIS (verified layers 970 Ahuzot HaHof lots with live status, 556 public lots). */
+async function telAviv(lat: number, lon: number): Promise<Facility | null> {
+  const base = "https://gisn.tel-aviv.gov.il/ArcGIS/rest/services/IView2/MapServer";
+  const params = new URLSearchParams({ geometry: `${lon},${lat}`, geometryType: "esriGeometryPoint", inSR: "4326",
+    distance: "150", units: "esriSRUnit_Meter", outSR: "4326", outFields: "*", returnGeometry: "true", f: "json" });
+  for (const layer of [970, 556]) {
     try {
-      const r = await fetch(url, {
-        method: "POST", headers: { "User-Agent": UA, "Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded" },
-        body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(7000),
-      });
-      lastOverpassStatus = `${new URL(url).host}:${r.status}`;
-      if (r.ok) return await r.json();
-    } catch (e) { lastOverpassStatus = `${new URL(url).host}:${(e as Error).name}`; }
+      const r = await fetch(`${base}/${layer}/query?${params}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(6000) });
+      lastLookup = `tlv${layer}:${r.status}`;
+      if (!r.ok) continue;
+      const feats = ((await r.json()).features ?? []) as { attributes: Record<string, unknown>; geometry?: { x: number; y: number } }[];
+      const c = feats.map((f) => {
+        const a = f.attributes;
+        const name = String((layer === 970 ? a.shem_chenyon : a.name) ?? "").trim();
+        const flat = Number(layer === 970 ? a.lat : f.geometry?.y), flon = Number(layer === 970 ? a.lon : f.geometry?.x);
+        return { name, d: Number.isFinite(flat) ? dist(lat, lon, flat, flon) : 9e9, status: layer === 970 ? String(a.status_chenyon ?? "") : "" };
+      }).filter((x) => x.name).sort((a, b) => a.d - b.d)[0];
+      if (c) return { name: c.name, distanceM: Math.round(c.d), underground: false, levels: null, source: "tel_aviv", status: c.status || null };
+    } catch (e) { lastLookup = `tlv${layer}:${(e as Error).name}`; }
   }
   return null;
 }
 
+/** OpenStreetMap via Nominatim structured search (amenity=parking inside a small box). */
+async function osm(lat: number, lon: number): Promise<Facility | null> {
+  const d = 0.0015;
+  const q = new URLSearchParams({ amenity: "parking", format: "jsonv2", bounded: "1", limit: "10", "accept-language": "he",
+    viewbox: `${lon - d},${lat + d},${lon + d},${lat - d}` });
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(6000) });
+    lastLookup += ` osm:${r.status}`;
+    if (!r.ok) return null;
+    const items = (await r.json()) as { name?: string; lat: string; lon: string }[];
+    const c = items.filter((i) => i.name).map((i) => ({ name: i.name!, d: dist(lat, lon, +i.lat, +i.lon) })).sort((a, b) => a.d - b.d)[0];
+    return c ? { name: c.name, distanceM: Math.round(c.d), underground: false, levels: null, source: "openstreetmap", status: null } : null;
+  } catch (e) { lastLookup += ` osm:${(e as Error).name}`; return null; }
+}
+
 async function facility(lat: number, lon: number): Promise<Facility | null> {
-  const q = `[out:json][timeout:8];nwr(around:150,${lat},${lon})["amenity"="parking"];out center tags 30;`;
-  const j = await overpass(q);
-  if (!j) return null;
-  const els = (j.elements ?? []) as { lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }[];
-  const cands = els.map((e) => {
-    const c = e.center ?? { lat: e.lat!, lon: e.lon! };
-    const t = e.tags ?? {};
-    const name = t["name:he"] || t.name || t.operator || "";
-    return { name, distanceM: Math.round(dist(lat, lon, c.lat, c.lon)), underground: t.parking === "underground" || t.location === "underground",
-      levels: Number(t.levels) || null, source: "openstreetmap" as const, named: !!name };
-  });
-  cands.sort((a, b) => Number(b.named) - Number(a.named) || a.distanceM - b.distanceM);
-  const best = cands.find((c) => c.named) ?? null;
-  return best ? { name: best.name, distanceM: best.distanceM, underground: best.underground, levels: best.levels, source: best.source } : null;
+  return (await telAviv(lat, lon)) ?? (await osm(lat, lon));
 }
 
 async function address(lat: number, lon: number): Promise<string | null> {
@@ -68,7 +78,7 @@ export async function POST(req: Request) {
   return NextResponse.json({
     facility: f.status === "fulfilled" ? f.value : null,
     address: a.status === "fulfilled" ? a.value : null,
-    attribution: "© OpenStreetMap contributors",
-    facility_lookup: lastOverpassStatus,
+    attribution: "© OpenStreetMap contributors · מקור: עיריית תל אביב-יפו",
+    facility_lookup: lastLookup,
   }, { headers: { "Cache-Control": "no-store" } });
 }

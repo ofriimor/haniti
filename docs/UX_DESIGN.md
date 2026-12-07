@@ -27,3 +27,9 @@ Rounded 20 pt cards, large rounded numerals for floor/zone, native controls, sub
 ## Web app visual system (2026-12-07)
 Apple-ecosystem grammar: large title, grouped background (#F2F2F7 / #000), inset rounded sections, system-style tint, iOS switches, sheets with grabber, top capsule toast with blur material. Font: Assistant (self-hosted via `@fontsource-variable/assistant`; no external font CDN, CSP unchanged). All colours are tokens at the top of `apps/admin/app/app.css` so a brand palette can be swapped in one place.
 Floor quick-pick chips (‎-4…2) let the user set the floor with one tap, no photo. Values from the chips are `verified / source=user`; chips hide when OCR supplied the floor (the tile is still editable).
+
+### Brand update (2026-12-07, evening)
+Typography taken from real Israeli garage signage (user-supplied reference sign "B2 / מעליות Lifts / יציאה לרחוב Exit"). The exact commercial face was not identified; the closest free (OFL) matches were chosen by rendering candidates side by side on the sign colours:
+- **Rubik** (variable) for all Hebrew UI: wide, geometric, rounded corners, closest to the sign's Hebrew among Hebrew-capable free fonts tested (Secular One, Fredoka, Varela Round, Heebo).
+- **Orbitron 800/900** for floor / zone / spot codes, distance and floor chips: the heavy extended "B2" look. (Michroma matched the thin "Lifts / Exit" best but has a single light weight.)
+Palette: Ivory Buff #EBD3A2, English Red #D96629, Black #111314. Red is a fill colour and always carries black text (5.2:1, as on real signs; white on red is only 3.6:1). Red as text uses #A8481A on ivory (5.4:1) / #EE8A52 on black. The floor tile renders as a miniature red sign plate. Supersedes the Assistant font and blue tint from earlier the same day.

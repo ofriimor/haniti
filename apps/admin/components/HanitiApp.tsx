@@ -243,9 +243,9 @@ export default function HanitiApp() {
               const v = display(f, k === "zone" ? "zone" : undefined);
               const st = STATUS[f.status];
               return (
-                <button key={k} className="field" onClick={() => setEdit(k)} aria-label={`עריכת ${k === "floor" ? "קומה" : k === "zone" ? "אזור" : "מספר חניה"}`}>
+                <button key={k} className={`field ${k === "floor" ? "sign" : ""}`} onClick={() => setEdit(k)} aria-label={`עריכת ${k === "floor" ? "קומה" : k === "zone" ? "אזור" : "מספר חניה"}`}>
                   <span className="label">{k === "floor" ? "קומה" : k === "zone" ? "אזור" : "מספר"}</span>
-                  <span className={`value ${v ? "" : "empty"}`} dir="ltr">{v ?? "—"}</span>
+                  <span className={`value ${v ? "" : "empty"} ${v && v.length > 3 ? "long" : ""}`} dir="ltr">{v ?? "—"}</span>
                   <span className={`chip ${st.cls}`}>{st.label}</span>
                 </button>
               );
@@ -442,7 +442,7 @@ function Guidance({ s, photoUrl, onClose }: { s: Session; photoUrl: string | nul
       <section className="card">
         <h3>בתוך החניון</h3>
         <div className="fields">
-          <div className="field static"><span className="label">קומה</span><span className="value" dir="ltr">{display(s.floor) ?? "—"}</span></div>
+          <div className="field static sign"><span className="label">קומה</span><span className="value" dir="ltr">{display(s.floor) ?? "—"}</span></div>
           <div className="field static"><span className="label">אזור</span><span className="value" dir="ltr">{display(s.zone, "zone") ?? "—"}</span></div>
           <div className="field static"><span className="label">מספר</span><span className="value" dir="ltr">{display(s.spot) ?? "—"}</span></div>
         </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { deleteAll, deleteSession, emptyField, getPhoto, listSessions, saveSession, savePhoto, type Field, type Session } from "@/lib/db";
+import { deleteAll, deleteSession, emptyField, getPhoto, getSettings, listSessions, saveSession, savePhoto, type Field, type Session } from "@/lib/db";
+import { ContextBanner, LiveScan, MemoryCard, SettingsSheet, previousHere, useQuietPosition } from "./Smart";
 import { bearingDeg, distanceM, getFix, links } from "@/lib/geo";
 import { best, type FloorValue, type Parsed } from "@/lib/signage";
 
@@ -58,11 +59,31 @@ export default function HanitiApp() {
   const [showHistory, setShowHistory] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [smartAvailable, setSmartAvailable] = useState(false);
+  const [memoryDismissed, setMemoryDismissed] = useState<string | null>(null);
+  const autoRan = useRef(false);
 
   const active = sessions.find((s) => s.status === "active") ?? null;
+  const here = useQuietPosition(!!active && !guide);
+  const prev = active && !active.floor.value && !active.zone.value && memoryDismissed !== active.id ? previousHere(sessions, active) : null;
 
   const reload = useCallback(async () => { setSessions(await listSessions()); setReady(true); }, []);
   useEffect(() => { reload(); }, [reload]);
+  useEffect(() => { import("@/lib/ocr").then((m) => m.smartReadingAvailable()).then(setSmartAvailable).catch(() => {}); }, []);
+  // Zero-touch path: a Shortcuts automation ("When CarPlay/Bluetooth disconnects → open haniti.vercel.app/?save=1").
+  useEffect(() => {
+    if (!ready || autoRan.current) return;
+    const url = new URL(location.href);
+    if (url.searchParams.get("save") !== "1") return;
+    autoRan.current = true;
+    url.searchParams.delete("save");
+    history.replaceState(null, "", url.pathname + url.search);
+    const recent = sessions.find((s) => s.status === "active" && Date.now() - s.parkedAt < 120_000);
+    if (!recent) saveParking(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
   useEffect(() => {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   }, []);
@@ -78,7 +99,20 @@ export default function HanitiApp() {
 
   async function update(s: Session) { await saveSession(s); await reload(); }
 
-  async function saveParking() {
+  async function lookupPlace(s: Session) {
+    if (s.lat == null || s.lon == null || !navigator.onLine) return;
+    try {
+      const r = await fetch("/api/place", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lat: s.lat, lon: s.lon }) });
+      if (!r.ok) return;
+      const j = await r.json();
+      const fresh = (await listSessions()).find((x) => x.id === s.id);
+      if (!fresh) return;
+      const near = j.facility && j.facility.distanceM <= Math.max(60, (s.accuracy ?? 0) + 30);
+      await update({ ...fresh, placeName: near ? j.facility.name : null, address: j.address ?? null });
+    } catch { /* offline or provider down: the app works without it */ }
+  }
+
+  async function saveParking(auto = false) {
     setSaving(true);
     let lat: number | null = null, lon: number | null = null, acc: number | null = null;
     try {
@@ -89,11 +123,12 @@ export default function HanitiApp() {
     const s: Session = {
       id: crypto.randomUUID(), parkedAt: Date.now(), lat, lon, accuracy: acc, status: "active",
       floor: emptyField(), zone: emptyField(), spot: emptyField(), colour: null, landmarks: [],
-      hasPhoto: false, photoPromptDismissed: false, note: "",
+      hasPhoto: false, photoPromptDismissed: false, note: "", auto,
     };
     await update(s);
     setSaving(false);
-    setToast(lat == null ? "החניה נשמרה בלי מיקום. צילום של השלט יעזור." : "החניה נשמרה");
+    setToast(lat == null ? "החניה נשמרה בלי מיקום. סריקה של השלט תעזור." : auto ? "החניה נשמרה אוטומטית" : "החניה נשמרה");
+    lookupPlace(s);
   }
 
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -102,13 +137,11 @@ export default function HanitiApp() {
     if (!file || !active) return;
     setOcr({ busy: true, progress: 0, msg: "טוען את מנוע הזיהוי…" });
     try {
-      const { readSign } = await import("@/lib/ocr");
-      const { parsed, jpeg } = await readSign(file, (p) => setOcr({ busy: true, progress: p, msg: "קורא את השלט…" }));
-      await savePhoto(active.id, jpeg);
-      const next = applyOcr({ ...active, hasPhoto: true, photoPromptDismissed: true }, parsed);
-      await update(next);
-      const found = [display(next.floor), display(next.zone, "zone"), display(next.spot)].filter(Boolean);
-      setOcr({ busy: false, progress: 1, msg: found.length ? undefined : "לא הצלחנו לקרוא קומה או אזור. התמונה נשמרה, ואפשר להקליד ידנית." });
+      const { readImage } = await import("@/lib/ocr");
+      const smart = getSettings().smartReading && smartAvailable;
+      if (smart) setOcr({ busy: true, progress: 0.3, msg: "קריאה חכמה של השלט…" });
+      const r = await readImage(file, { smart, onProgress: (p) => setOcr({ busy: true, progress: p, msg: "קורא את השלט…" }) });
+      await applyReading(r.jpeg, r.parsed, r.engine);
     } catch {
       // Keep the photo even when OCR fails.
       try {
@@ -119,6 +152,26 @@ export default function HanitiApp() {
       } catch { /* ignore */ }
       setOcr({ busy: false, progress: 0, msg: "הזיהוי נכשל, אבל התמונה נשמרה. אפשר להקליד ידנית." });
     }
+  }
+
+  async function applyReading(jpeg: Blob, parsed: Parsed, engine: "smart" | "local") {
+    const cur = (await listSessions()).find((x) => x.status === "active");
+    if (!cur) return;
+    await savePhoto(cur.id, jpeg);
+    const next = applyOcr({ ...cur, hasPhoto: true, photoPromptDismissed: true, engine }, parsed);
+    await update(next);
+    const found = [display(next.floor), display(next.zone, "zone"), display(next.spot)].filter(Boolean);
+    setOcr({ busy: false, progress: 1, msg: found.length ? undefined : "לא הצלחנו לקרוא קומה או אזור. התמונה נשמרה, ואפשר להקליד ידנית." });
+    if (found.length) setToast(`זוהה: ${found.join(" · ")}`);
+  }
+
+  async function useMemory(p: Session) {
+    if (!active) return;
+    await update({ ...active,
+      floor: p.floor.value ? { value: p.floor.value, status: "verified", source: "user" } : active.floor,
+      zone: p.zone.value ? { value: p.zone.value, status: "verified", source: "user" } : active.zone,
+      photoPromptDismissed: true });
+    setToast("עודכן לפי החניה הקודמת שלכם כאן");
   }
 
   async function saveEdit(field: "floor" | "zone" | "spot", raw: string) {
@@ -143,25 +196,34 @@ export default function HanitiApp() {
           <h1>חניתי</h1>
           <p className="tag">איפה חניתי? כאן.</p>
         </div>
-        <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden><rect width="48" height="48" rx="12" fill="#438566" /><text x="24" y="31" textAnchor="middle" fontSize="20" fontWeight="700" fill="#fff" fontFamily="system-ui">P</text></svg>
+        <button className="gear" onClick={() => setSettingsOpen(true)} aria-label="הגדרות ושמירה אוטומטית">⚙︎</button>
       </header>
 
       {!active && (
         <section className="card hero">
           <h2>אין חניה שמורה</h2>
           <p className="muted">כשאתם יוצאים מהרכב, לחצו פעם אחת. אחר כך צלמו את שלט הקומה כדי שנזכור גם קומה, אזור ומספר.</p>
-          <button className="primary big" onClick={saveParking} disabled={saving}>
+          <button className="primary big" onClick={() => saveParking()} disabled={saving}>
             {saving ? "מאתר מיקום…" : "שמרו חניה כאן"}
           </button>
           <p className="small muted">המידע נשמר רק בטלפון שלכם.</p>
+          <button className="link small" onClick={() => setSettingsOpen(true)}>רוצים שזה יקרה לבד כשאתם יוצאים מהרכב? ←</button>
         </section>
       )}
 
       {active && (
         <section className="card">
+          <ContextBanner s={active} here={here} onGuide={() => setGuide(true)}
+            onFound={async () => { await update({ ...active, status: "retrieved", retrievedAt: Date.now() }); setToast("מעולה, סימנו שמצאתם את הרכב"); }} />
+          {(active.placeName || active.address) && (
+            <div className="place">
+              {active.placeName && <strong>{active.placeName}</strong>}
+              {active.address && <div className="small muted">{active.address}</div>}
+            </div>
+          )}
           <div className="row between">
             <div>
-              <div className="muted small">חניתם {ago(active.parkedAt)}</div>
+              <div className="muted small">חניתם {ago(active.parkedAt)}{active.auto ? " · נשמר אוטומטית" : ""}</div>
               <div className="small muted">
                 {active.lat == null ? "בלי מיקום GPS" : active.accuracy && active.accuracy > 50
                   ? `מיקום משוער (±${active.accuracy} מ׳), ייתכן שזו כניסת החניון` : `מיקום GPS (±${active.accuracy ?? "?"} מ׳)`}
@@ -196,11 +258,13 @@ export default function HanitiApp() {
           )}
           {!ocr.busy && ocr.msg && <p className="note warn">{ocr.msg}</p>}
 
-          {!active.hasPhoto && !active.photoPromptDismissed && !ocr.busy && (
+          {prev && <MemoryCard prev={prev} onUse={() => useMemory(prev)} onDismiss={() => setMemoryDismissed(active.id)} />}
+
+          {!prev && !active.hasPhoto && !active.photoPromptDismissed && !ocr.busy && (
             <div className="prompt">
               <p>שמרנו את מיקום הרכב. צילום קצר של השלט יעזור לנו לזכור את החניה המדויקת.</p>
               <div className="row">
-                <button className="secondary" onClick={() => fileRef.current?.click()}>צלמו את השלט</button>
+                <button className="secondary" onClick={() => setScanOpen(true)}>סרקו את השלט</button>
                 <button className="link" onClick={() => update({ ...active, photoPromptDismissed: true })}>לא עכשיו</button>
               </div>
             </div>
@@ -208,18 +272,21 @@ export default function HanitiApp() {
 
           <button className="primary big" onClick={() => setGuide(true)}>קחו אותי לרכב</button>
           <div className="row actions">
-            <button className="secondary" onClick={() => fileRef.current?.click()} disabled={ocr.busy}>
-              {active.hasPhoto ? "צילום נוסף של שלט" : "צלמו את השלט"}
+            <button className="secondary" onClick={() => setScanOpen(true)} disabled={ocr.busy}>
+              {active.hasPhoto ? "סריקה נוספת" : "סרקו את השלט"}
             </button>
             <button className="secondary" onClick={async () => { await update({ ...active, status: "retrieved", retrievedAt: Date.now() }); setGuide(false); setToast("מעולה, סימנו שמצאתם את הרכב"); }}>
               מצאתי את הרכב
             </button>
           </div>
-          <button className="link small" onClick={saveParking}>חניתי במקום אחר, שמרו מחדש</button>
+          <div className="row between">
+            <button className="link small" onClick={() => fileRef.current?.click()}>או בחרו תמונה קיימת</button>
+            <button className="link small" onClick={() => saveParking()}>חניתי במקום אחר, שמרו מחדש</button>
+          </div>
         </section>
       )}
 
-      <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onPhoto} />
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
 
       <section className="card">
         <button className="row between plain" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}>
@@ -256,6 +323,10 @@ export default function HanitiApp() {
       {guide && active && <Guidance s={active} photoUrl={photoUrl} onClose={() => setGuide(false)} />}
       {edit && active && <EditDialog field={edit} initial={display(active[edit] as Field<string>) ?? ""} onSave={(v) => saveEdit(edit, v)} onClose={() => setEdit(null)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
+      {scanOpen && <LiveScan smart={getSettings().smartReading && smartAvailable}
+        onDone={async (photo, parsed, engine) => { setScanOpen(false); setOcr({ busy: true, progress: 1, msg: "שומר…" }); await applyReading(photo, parsed, engine); }}
+        onClose={() => setScanOpen(false)} />}
+      {settingsOpen && <SettingsSheet smartAvailable={smartAvailable} onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }
@@ -325,6 +396,7 @@ function Guidance({ s, photoUrl, onClose }: { s: Session; photoUrl: string | nul
         <button className="link" onClick={onClose}>סגירה</button>
       </div>
 
+      {(s.placeName || s.address) && <p className="place-line"><strong>{s.placeName}</strong>{s.placeName && s.address ? " · " : ""}{s.address}</p>}
       {hasLoc ? (
         <section className="card">
           <div className="compass">

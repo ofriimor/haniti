@@ -47,6 +47,50 @@ export async function prepare(file: Blob, maxSide = 1600): Promise<{ canvas: HTM
   return { canvas: ocrCanvas, jpeg };
 }
 
+async function localLines(canvas: HTMLCanvasElement, onProgress?: (p: number) => void): Promise<OcrLine[]> {
+  const worker = await getWorker(onProgress);
+  const { data } = await worker.recognize(canvas, {}, { text: true, blocks: true });
+  const lines: OcrLine[] = [];
+  type L = { text: string; confidence: number };
+  for (const b of (data.blocks ?? []) as { paragraphs: { lines: L[] }[] }[]) {
+    for (const p of b.paragraphs) for (const l of p.lines) if (l.text.trim()) lines.push({ text: l.text.trim(), confidence: l.confidence / 100 });
+  }
+  if (!lines.length && data.text) {
+    for (const t of data.text.split("\n")) if (t.trim()) lines.push({ text: t.trim(), confidence: (data.confidence ?? 60) / 100 });
+  }
+  return lines;
+}
+
+/** Opt-in smart reading: the server asks a vision model to TRANSCRIBE sign text; the local parser decides. */
+async function smartLines(jpeg: Blob): Promise<OcrLine[] | null> {
+  const fd = new FormData();
+  fd.append("image", jpeg, "sign.jpg");
+  const r = await fetch("/api/read-sign", { method: "POST", body: fd }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const j = await r.json();
+  return Array.isArray(j.lines) ? (j.lines as OcrLine[]) : null;
+}
+
+export async function smartReadingAvailable(): Promise<boolean> {
+  try { return (await (await fetch("/api/read-sign")).json()).available === true; } catch { return false; }
+}
+
+export type ReadResult = { parsed: Parsed; lines: OcrLine[]; jpeg: Blob; engine: "smart" | "local" };
+
+export async function readImage(file: Blob, opts: { smart: boolean; onProgress?: (p: number) => void }): Promise<ReadResult> {
+  const { canvas, jpeg } = await prepare(file);
+  if (opts.smart && navigator.onLine) {
+    const lines = await smartLines(jpeg);
+    if (lines) {
+      const parsed = parseSignage(lines);
+      // Smart reading found nothing usable? fall back to on-device OCR rather than give up.
+      if (parsed.floor.length || parsed.zone.length || parsed.spot.length) return { parsed, lines, jpeg, engine: "smart" };
+    }
+  }
+  const lines = await localLines(canvas, opts.onProgress);
+  return { parsed: parseSignage(lines), lines, jpeg, engine: "local" };
+}
+
 export async function readSign(file: Blob, onProgress?: (p: number) => void): Promise<{ parsed: Parsed; lines: OcrLine[]; jpeg: Blob }> {
   const { canvas, jpeg } = await prepare(file);
   const worker = await getWorker(onProgress);

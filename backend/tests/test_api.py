@@ -197,9 +197,9 @@ def test_logs_redact_coordinates_and_plates(caplog):
 def test_access_log_has_route_template_not_query(app_client, device, caplog):
     import logging as _l
 
-    caplog.set_level(_l.INFO, logger="parktrace.access")
+    caplog.set_level(_l.INFO, logger="haniti.access")
     app_client.get("/v1/facilities?lat=32.0900&lon=34.7801&radius_m=300", headers=device)
-    recs = [r for r in caplog.records if r.name == "parktrace.access"]
+    recs = [r for r in caplog.records if r.name == "haniti.access"]
     assert recs and recs[-1].fields["route"] == "/v1/facilities"
     assert "32.09" not in str([r.__dict__ for r in recs])
 

@@ -4,7 +4,7 @@
 - [ ] Device QA list in IOS_BUILD.md §5 complete on ≥3 iPhone models
 - [ ] Backend CI green (lint, 98 tests, PostGIS migrations up/down/up)
 - [ ] Live Tel Aviv smoke test passes; attribution visible in app
-- [ ] `PARKTRACE_DEMO_MODE=false`; no synthetic provider reachable in prod
+- [ ] `HANITI_DEMO_MODE=false`; no synthetic provider reachable in prod
 - [ ] Privacy manifest matches real data flows; App Store privacy labels reviewed
 - [ ] Counsel answered PRIVACY.md ⚖️1–3, 5 before enabling server sync for non-testers
 - [ ] Threat-model residuals accepted or fixed (T14, T15, T17)

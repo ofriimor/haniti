@@ -1,6 +1,6 @@
-# ParkTrace — Park. Forget. Find.
+# חניתי · Haniti — איפה חניתי? כאן.
 
-Autonomous parking-location memory for Israel, Hebrew-first. It remembers where you left the car — including the underground floor, zone and spot when it can *observe* them — and is honest when it can't.
+*Formerly "ParkTrace".* Autonomous parking-location memory for Israel, Hebrew-first. It remembers where you left the car — including the underground floor, zone and spot when it can *observe* them — and is honest when it can't.
 
 > **Status (2026-12-07):** backend, engine, providers, evaluation harness and admin dashboard are implemented and tested on Linux (98 tests). The **iOS app source is complete but has not been compiled** (no Xcode in the build environment) — see `docs/IOS_BUILD.md`. All accuracy numbers in this repo are from **synthetic** replays and are not evidence of real-world performance.
 
@@ -14,7 +14,7 @@ Autonomous parking-location memory for Israel, Hebrew-first. It remembers where 
 
 ## Repo map
 ```
-apps/ios/            SwiftUI app, widget, App Intents, ParkTraceCore (pure-Swift engine + tests)   [unverified build]
+apps/ios/            SwiftUI app, widget, App Intents, HanitiCore (pure-Swift engine + tests)   [unverified build]
 apps/admin/          Next.js evaluation dashboard (RTL, aggregates only)                          [builds]
 backend/             FastAPI modular monolith: engine, providers, API, migrations, tests           [98 tests pass]
 packages/contracts/  JSON schema + shared test vectors used by BOTH Python and Swift tests

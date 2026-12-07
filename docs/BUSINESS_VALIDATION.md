@@ -6,7 +6,7 @@ No TAM/SAM/SOM, revenue projections or partnerships are claimed. This is a plan 
 | ID | Hypothesis | Evidence that would confirm | Kill / pivot signal |
 |---|---|---|---|
 | H1 | Drivers in large Israeli garages lose meaningful time finding their car | ≥30 % of intercepted mall/hospital drivers report a search >5 min in the last 3 months | <10 % |
-| H2 | Free built-ins (Apple/Google Maps) don't solve the indoor part | In pilot, baseline floor capture ≈ 0 and median search time materially above ParkTrace | Parity with built-ins |
+| H2 | Free built-ins (Apple/Google Maps) don't solve the indoor part | In pilot, baseline floor capture ≈ 0 and median search time materially above Haniti | Parity with built-ins |
 | H3 | One photo prompt is acceptable | ≥50 % photo completion when prompted, ≤10 % notification disable | Most users disable prompts |
 | H4 | Operators value fewer "lost car" incidents | Operators can quote incident counts/staff time and agree to a pilot | No measurable incident data |
 | H5 | Payment apps (Pango/Cello) would integrate a floor/spot layer | Product leads agree to a discovery call and data-sharing NDA | No interest |

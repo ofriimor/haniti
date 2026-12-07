@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Analyse battery_log.csv exported from the iOS Diagnostics screen.
 
-Estimates additional daily drain (percentage points/day) for ParkTrace-ON vs ParkTrace-OFF periods
+Estimates additional daily drain (percentage points/day) for Haniti-ON vs Haniti-OFF periods
 logged on the SAME device. Only discharging segments (state=1 unplugged) without Low Power Mode are used.
 
 usage: analyze_battery.py on.csv off.csv

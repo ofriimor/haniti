@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-os.environ.setdefault("PARKTRACE_DATABASE_URL", "sqlite:///:memory:")
+os.environ.setdefault("HANITI_DATABASE_URL", "sqlite:///:memory:")
 REPO = ROOT.parent
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -23,11 +23,11 @@ def app_client(tmp_path, monkeypatch):
     from app.core import config
     from app.providers import registry as reg
 
-    monkeypatch.setenv("PARKTRACE_DATABASE_URL", f"sqlite:///{tmp_path}/t.db")
-    monkeypatch.setenv("PARKTRACE_ADMIN_API_TOKEN_SHA256", hashlib.sha256(b"admin-secret").hexdigest())
-    monkeypatch.setenv("PARKTRACE_DEMO_MODE", "true")
-    monkeypatch.setenv("PARKTRACE_RATE_LIMIT_PER_MINUTE", "6000")
-    monkeypatch.setenv("PARKTRACE_RATE_LIMIT_BURST", "1000")
+    monkeypatch.setenv("HANITI_DATABASE_URL", f"sqlite:///{tmp_path}/t.db")
+    monkeypatch.setenv("HANITI_ADMIN_API_TOKEN_SHA256", hashlib.sha256(b"admin-secret").hexdigest())
+    monkeypatch.setenv("HANITI_DEMO_MODE", "true")
+    monkeypatch.setenv("HANITI_RATE_LIMIT_PER_MINUTE", "6000")
+    monkeypatch.setenv("HANITI_RATE_LIMIT_BURST", "1000")
     config.get_settings.cache_clear()
     reg.get_registry.cache_clear()
 

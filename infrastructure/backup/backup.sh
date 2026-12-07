@@ -4,6 +4,6 @@
 set -eu
 export PGPASSWORD="$(cat "$PGPASSWORD_FILE")"
 ts=$(date -u +%Y%m%dT%H%M%SZ)
-pg_dump --format=custom --no-owner --file="/backups/parktrace_${ts}.dump"
-find /backups -name 'parktrace_*.dump' -mtime +"${BACKUP_RETENTION_DAYS:-14}" -delete
-echo "backup ok: parktrace_${ts}.dump"
+pg_dump --format=custom --no-owner --file="/backups/haniti_${ts}.dump"
+find /backups -name 'haniti_*.dump' -mtime +"${BACKUP_RETENTION_DAYS:-14}" -delete
+echo "backup ok: haniti_${ts}.dump"

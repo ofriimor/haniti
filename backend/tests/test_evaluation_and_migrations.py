@@ -64,7 +64,7 @@ def test_mixed_data_kinds_refused():
 
 
 def test_alembic_upgrade_downgrade_sqlite(tmp_path):
-    env = {"PARKTRACE_DATABASE_URL": f"sqlite:///{tmp_path}/m.db", "PATH": "/usr/bin:/bin"}
+    env = {"HANITI_DATABASE_URL": f"sqlite:///{tmp_path}/m.db", "PATH": "/usr/bin:/bin"}
     alembic = [sys.executable, "-m", "alembic"]
     for args in (["upgrade", "head"], ["downgrade", "base"], ["upgrade", "head"]):
         r = subprocess.run(alembic + args, cwd=ROOT, env=env, capture_output=True, text=True)

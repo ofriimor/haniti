@@ -10,7 +10,7 @@ jobs:
     services:
       postgres:
         image: postgis/postgis:16-3.4
-        env: {POSTGRES_PASSWORD: ci, POSTGRES_DB: parktrace}
+        env: {POSTGRES_PASSWORD: ci, POSTGRES_DB: haniti}
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
     defaults: {run: {working-directory: backend}}
@@ -23,8 +23,8 @@ jobs:
       - run: pytest -q
       - name: Migrations on PostGIS (up/down/up)
         env:
-          PARKTRACE_DATABASE_URL: postgresql+psycopg://postgres:ci@localhost:5432/parktrace
-          PARKTRACE_ENABLE_POSTGIS: "true"
+          HANITI_DATABASE_URL: postgresql+psycopg://postgres:ci@localhost:5432/haniti
+          HANITI_ENABLE_POSTGIS: "true"
         run: alembic upgrade head && alembic downgrade base && alembic upgrade head
       - name: Synthetic replay evaluation (labelled SYNTHETIC)
         run: python ../scripts/run_evaluation.py
@@ -44,12 +44,12 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: ParkTraceCore unit + shared-vector tests
-        working-directory: apps/ios/ParkTraceCore
+      - name: HanitiCore unit + shared-vector tests
+        working-directory: apps/ios/HanitiCore
         run: swift test
       - name: Generate Xcode project and build app (simulator)
         working-directory: apps/ios
         run: |
           brew install xcodegen
           xcodegen generate
-          xcodebuild -scheme ParkTrace -destination 'platform=iOS Simulator,name=iPhone 16' build CODE_SIGNING_ALLOWED=NO
+          xcodebuild -scheme Haniti -destination 'platform=iOS Simulator,name=iPhone 16' build CODE_SIGNING_ALLOWED=NO

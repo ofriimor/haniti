@@ -9,10 +9,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="PARKTRACE_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="HANITI_", env_file=".env", extra="ignore")
 
     env: str = "development"
-    database_url: str = "sqlite:///./parktrace.db"
+    database_url: str = "sqlite:///./haniti.db"
     enable_postgis: bool = False
 
     # Demo mode enables clearly-labelled synthetic providers. Never on in production.

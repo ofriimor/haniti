@@ -170,11 +170,11 @@ class BenchmarkComparison:
     metric: str
     baseline_name: str
     baseline: float | None
-    parktrace: float | None
+    haniti: float | None
     absolute_difference: float | None
     relative_improvement: float | None
     n_baseline: int
-    n_parktrace: int
+    n_haniti: int
     note: str
 
 
@@ -189,7 +189,7 @@ def compare(metric: str, baseline_name: str, baseline_vals: list[float], pt_vals
     rel = (b - p) / b if lower_is_better and b else ((p - b) / b if b else None)
     return BenchmarkComparison(metric, baseline_name, round(b, 3), round(p, 3), round(diff, 3),
                                round(rel, 4) if rel is not None else None, len(baseline_vals), len(pt_vals),
-                               "medians; relative improvement positive = ParkTrace better")
+                               "medians; relative improvement positive = Haniti better")
 
 
 def to_jsonable(x: Any) -> Any:

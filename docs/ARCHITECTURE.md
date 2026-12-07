@@ -7,7 +7,7 @@ flowchart LR
   subgraph iPhone [iPhone — source of truth, works offline]
     S[Sensors<br/>CoreMotion · CoreLocation · CMAltimeter] --> D[ParkingDetector]
     I[App Intents<br/>SaveParkingIntent ← CarPlay Shortcut] --> D
-    D --> SM[ParkTraceCore<br/>StateMachine]
+    D --> SM[HanitiCore<br/>StateMachine]
     SM --> ST[(SwiftData<br/>App Group)]
     CAM[Sign photo] --> OCR[Vision OCR] --> P[SignageParser] --> F[Fusion]
     ST --> F --> UI[SwiftUI: Current parking · Guidance]

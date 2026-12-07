@@ -1,7 +1,7 @@
 """Parking session state machine (Python reference implementation).
 
 Deterministic, event-driven and serialisable (survives app termination / device restart).
-The Swift implementation in apps/ios/ParkTraceCore mirrors this logic; shared replay traces
+The Swift implementation in apps/ios/HanitiCore mirrors this logic; shared replay traces
 in packages/contracts/test_vectors keep the two in step.
 
 All probabilities produced here are HEURISTIC scores, not calibrated probabilities.

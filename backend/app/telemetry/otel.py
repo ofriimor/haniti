@@ -21,7 +21,7 @@ def setup_tracing(app: FastAPI, enabled: bool) -> bool:
     except ImportError:
         log.warning("OpenTelemetry requested but not installed (pip install .[telemetry])")
         return False
-    provider = TracerProvider(resource=Resource.create({"service.name": "parktrace-backend"}))
+    provider = TracerProvider(resource=Resource.create({"service.name": "haniti-backend"}))
     provider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))
     trace.set_tracer_provider(provider)
     # exclude_spans + excluded_urls keep request bodies/queries out of spans

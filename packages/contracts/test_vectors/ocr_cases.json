@@ -1,5 +1,5 @@
 {
-  "description": "Shared OCR signage parsing vectors. Consumed by backend/tests/test_ocr_parser.py and apps/ios/ParkTraceCore/Tests. SYNTHETIC strings written to cover Israeli signage conventions; not real OCR output.",
+  "description": "Shared OCR signage parsing vectors. Consumed by backend/tests/test_ocr_parser.py and apps/ios/HanitiCore/Tests. SYNTHETIC strings written to cover Israeli signage conventions; not real OCR output.",
   "cases": [
     {"id": "he_minus_word", "lines": [{"text": "קומה מינוס 2", "confidence": 0.95}], "expect": {"floor_label": "-2", "floor_level": -2}},
     {"id": "he_bidi_trailing_minus", "lines": [{"text": "קומה 3-", "confidence": 0.9}], "expect": {"floor_label": "-3", "floor_level": -3}},

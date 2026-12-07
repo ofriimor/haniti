@@ -1,6 +1,6 @@
 """Core domain types shared by the engine, API and evaluation harness.
 
-Mirrors packages/contracts/parking_session.schema.json and the Swift ParkTraceCore types.
+Mirrors packages/contracts/parking_session.schema.json and the Swift HanitiCore types.
 """
 
 from __future__ import annotations

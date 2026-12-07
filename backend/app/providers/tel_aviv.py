@@ -56,7 +56,7 @@ class TelAvivOpenDataProvider(ParkingProvider):
                  transport: httpx.BaseTransport | None = None) -> None:
         self.base_url = base_url.rstrip("/")
         self.client = httpx.Client(timeout=timeout_s, transport=transport,
-                                   headers={"User-Agent": "ParkTrace/0.1 (+contact: see README)"})
+                                   headers={"User-Agent": "Haniti/0.1 (+contact: see README)"})
         self.cache_ttl_s = cache_ttl_s
         self._cache: dict[int, tuple[float, list[dict[str, Any]]]] = {}
 

@@ -8,15 +8,15 @@
 - Commercial adapters stay disabled until documentation + contract + credentials exist. Do not invent vendor endpoints.
 
 ## Two implementations of the engine
-Python (`backend/app/domain`, `backend/app/localization`) is the reference; Swift (`apps/ios/ParkTraceCore`) runs on device.
+Python (`backend/app/domain`, `backend/app/localization`) is the reference; Swift (`apps/ios/HanitiCore`) runs on device.
 When you change rules: update both, then `python scripts/build_contract_vectors.py` and keep `packages/contracts/test_vectors/*` green in **both** `pytest` and `swift test`.
 
 ## Commands
 - Backend: `cd backend && pytest -q && ruff check app tests`
-- Migrations: `alembic upgrade head` (PostGIS only when `PARKTRACE_ENABLE_POSTGIS=true` on PostgreSQL)
+- Migrations: `alembic upgrade head` (PostGIS only when `HANITI_ENABLE_POSTGIS=true` on PostgreSQL)
 - Evaluation: `python scripts/generate_synthetic.py && python scripts/run_evaluation.py`
 - Admin: `cd apps/admin && npm run typecheck && npm run build`
-- iOS: `cd apps/ios/ParkTraceCore && swift test`; `cd apps/ios && xcodegen generate`
+- iOS: `cd apps/ios/HanitiCore && swift test`; `cd apps/ios && xcodegen generate`
 
 ## Conventions
 Hebrew-first copy (he.lproj is primary; keep en.lproj keys identical). Region-specific rules go in `RegionProfile`, not the engine. Record decisions in `docs/DECISIONS.md` and progress in `docs/PROGRESS.md`.

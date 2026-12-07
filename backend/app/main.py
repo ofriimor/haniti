@@ -20,7 +20,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     configure_logging(s.log_level)
     init_engine(database_url or s.database_url)
     app = FastAPI(
-        title="ParkTrace API",
+        title="Haniti API",
         version="0.1.0",
         description=(
             "Parking intelligence backend. Local-first: the iOS app works without it. "
@@ -35,7 +35,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(routes_public.router)
     app.include_router(routes_user.router)
     app.include_router(routes_admin.router)
-    access = logging.getLogger("parktrace.access")
+    access = logging.getLogger("haniti.access")
 
     @app.middleware("http")
     async def access_log(request: Request, call_next):  # noqa: ANN001, ANN202

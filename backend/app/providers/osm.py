@@ -38,7 +38,7 @@ class OpenStreetMapProvider(ParkingProvider):
     def __init__(self, overpass_url: str, timeout_s: float = 8.0, transport: httpx.BaseTransport | None = None) -> None:
         self.url = overpass_url
         self.client = httpx.Client(timeout=timeout_s, transport=transport,
-                                   headers={"User-Agent": "ParkTrace/0.1"})
+                                   headers={"User-Agent": "Haniti/0.1"})
 
     def capabilities(self) -> ProviderCapabilities:
         return ProviderCapabilities(facility_discovery=True, facility_metadata=True, floors=True)

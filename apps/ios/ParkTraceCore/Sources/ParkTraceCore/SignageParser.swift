@@ -56,13 +56,13 @@ public final class SignageParser: @unchecked Sendable {
         r = region; minConf = minLineConfidence
         func alt(_ w: [String]) -> String { w.map { NSRegularExpression.escapedPattern(for: $0.uppercased()) }.joined(separator: "|") }
         func re(_ p: String) -> NSRegularExpression { try! NSRegularExpression(pattern: p) } // patterns are static
-        let fw = alt(r.floorWords), mw = alt(r.minusWords), zw = alt(r.zoneWords), sw = alt(r.spotWords), ew = alt(r.elevatorWords)
-        let h = Self.heb
+        let fw = alt(region.floorWords), mw = alt(region.minusWords), zw = alt(region.zoneWords), sw = alt(region.spotWords), ew = alt(region.elevatorWords)
+        let h = "\u{05D0}-\u{05EA}"   // literal: Self.* is fine but keep init free of any self access
         pFloorWordMinus = re("(?:\(fw))\\s*(?:\(mw))\\s*(\\d{1,2})(?!\\d)")
         pFloorWordSigned = re("(?:\(fw))\\s*(-)?(\\d{1,2}(?:[.,]5)?)(-)?(?![\\d.,])")
         pFloorReversed = re("(?<![\\w.,])(-)?(\\d{1,2}(?:[.,]5)?)(-)?\\s*(?:\(fw))")
         pMinusWord = re("(?:^|\\s)(?:\(mw))\\s*(\\d{1,2})(?!\\d)")
-        let bp = r.basementPrefixes.joined(), lp = r.labelOnlyFloorPrefixes.joined()
+        let bp = region.basementPrefixes.joined(), lp = region.labelOnlyFloorPrefixes.joined()
         pBasement = bp.isEmpty ? nil : re("(?<![A-Z0-9])([\(bp)])\\s?-?\\s?(\\d)(?!\\d)")
         pLabelFloor = lp.isEmpty ? nil : re("(?<![A-Z0-9])([\(lp)])\\s?(-)?\\s?(\\d)(?!\\d)")
         pBareSigned = re("^(-)\\s?(\\d{1,2})$|^(\\d{1,2})\\s?(-)$")
@@ -76,7 +76,7 @@ public final class SignageParser: @unchecked Sendable {
         pLongDigits = re("\\d[\\d\\-\\s.]{5,}\\d")
         pSevenEight = re("\\b\\d{7,8}\\b")
         pHebrew = re("[\\x{0590}-\\x{05FF}]")
-        plates = r.platePatterns.map { re($0) }
+        plates = region.platePatterns.map { re($0) }
     }
 
     public static func normalise(_ text: String) -> String {

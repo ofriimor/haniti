@@ -202,3 +202,20 @@ def test_access_log_has_route_template_not_query(app_client, device, caplog):
     recs = [r for r in caplog.records if r.name == "parktrace.access"]
     assert recs and recs[-1].fields["route"] == "/v1/facilities"
     assert "32.09" not in str([r.__dict__ for r in recs])
+
+
+def test_retention_purges_old_inactive_sessions_only(app_client, device):
+    from datetime import UTC, datetime, timedelta
+
+    from app.core.config import get_settings
+    from app.repositories.db import get_db
+    from app.repositories.orm import ParkingSession
+    from app.services.retention import purge
+
+    old_done, old_active = SID(), SID()
+    app_client.post("/v1/sessions", json=session_body(old_done, parked_at="2025-01-01T10:00:00Z", status="retrieved"), headers=device)
+    app_client.post("/v1/sessions", json=session_body(old_active, parked_at="2025-01-01T10:00:00Z"), headers=device)
+    db = next(get_db())
+    res = purge(db, get_settings(), now=datetime.now(UTC) + timedelta(days=1))
+    assert res["sessions"] == 1
+    assert db.get(ParkingSession, old_done) is None and db.get(ParkingSession, old_active) is not None

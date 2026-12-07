@@ -2,7 +2,7 @@
  "run_id": "replay_suite_v1",
  "data_kind": "synthetic",
  "banner": "SYNTHETIC DATA — exercises logic only. Not evidence of real-world accuracy.",
- "generated_at": "2026-12-07T16:41:08.185525+00:00",
+ "generated_at": "2026-12-07T16:52:54.032100+00:00",
  "scenario_count": 144,
  "ground_truth_parking_events": 156,
  "metrics": [

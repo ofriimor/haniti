@@ -27,3 +27,4 @@ Detection precision 156/156, recall 156/156; 0/180 non-parking stops presented; 
 iOS compile + device QA; Docker/PostGIS run; live Tel Aviv smoke test; pilot data collection; competitor benchmark; legal review; any commercial integration.
 - 2026-12-07: Web app redesigned in Apple style with Assistant font; floor quick-pick chips (no photo).
 - 2026-12-07: Brand: Ivory Buff / English Red / Black palette; Rubik + Orbitron (garage-sign style); new icons.
+- 2026-12-07: Type: Telem-like pairing (Rubik 800 + Unbounded), icons regenerated.

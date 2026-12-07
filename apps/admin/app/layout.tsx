@@ -1,6 +1,6 @@
 import "@fontsource-variable/rubik";
-import "@fontsource/orbitron/800.css";
-import "@fontsource/orbitron/900.css";
+import "@fontsource/unbounded/700.css";
+import "@fontsource/unbounded/800.css";
 import "./globals.css";
 import "./app.css";
 import type { Metadata, Viewport } from "next";

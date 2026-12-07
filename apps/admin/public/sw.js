@@ -1,5 +1,5 @@
 // Haniti service worker: the app opens offline in an underground garage.
-const CACHE = "haniti-v2";
+const CACHE = "haniti-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

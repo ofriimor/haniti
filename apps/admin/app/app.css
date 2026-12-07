@@ -1,7 +1,7 @@
 /* ───────────────────────────────────────────────────────────────
    Haniti — consumer app, Apple-ecosystem look (iOS 17/18 grammar):
    grouped background, inset rounded sections, large title, system
-   tint, materials for sheets/toasts. Fonts: Rubik (Hebrew UI) + Orbitron (sign-style codes), self-hosted.
+   tint, materials for sheets/toasts. Fonts: Rubik (Hebrew, heavy weights for headings) + Unbounded (wide Latin for codes) — closest free match to Telem FL, self-hosted.
    All colours are tokens below — swap the palette in one place.
    ─────────────────────────────────────────────────────────────── */
 /* Palette: Ivory Buff #EBD3A2 · English Red #D96629 · Black #111314.
@@ -25,7 +25,7 @@
   --shadow: 0 1px 0 rgba(17,19,20,.03), 0 10px 26px rgba(120,80,20,.07);
   --r-lg: 22px; --r-md: 14px; --r-sm: 10px;
   --font: "Rubik Variable", "Rubik", -apple-system, system-ui, sans-serif;
-  --font-sign: "Orbitron", "Rubik Variable", sans-serif;   /* Latin/numbers, like "B2" on the sign */
+  --font-sign: "Unbounded", "Rubik Variable", sans-serif;   /* wide heavy Latin/numbers (Telem-like) */
   font-family: var(--font);
   color: var(--label);
   -webkit-font-smoothing: antialiased;
@@ -53,7 +53,7 @@ body:has(.app) { background: #F6EEDC; }
 /* ── Large title header ── */
 .app header.top { background: none; color: inherit; padding: 0; display: flex; align-items: flex-end; justify-content: space-between; margin: 10px 4px 14px; }
 .eyebrow { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--label-2); }
-.top h1 { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.2px; color: var(--label); }
+.top h1 { margin: 0; font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -.3px; color: var(--label); }
 .gear { all: unset; cursor: pointer; width: 36px; height: 36px; border-radius: 50%; background: var(--fill); color: var(--label); display: grid; place-items: center; margin-bottom: 4px; }
 
 /* ── Sections (inset grouped) ── */
@@ -64,7 +64,7 @@ body:has(.app) { background: #F6EEDC; }
 .hero p { margin: 0 auto; max-width: 34ch; }
 .app-icon { width: 76px; height: 76px; margin: 0 auto; border-radius: 18px; display: grid; place-items: center; color: var(--black);
   background: var(--red); box-shadow: 0 10px 24px rgba(217,102,41,.35), inset 0 1px 0 rgba(255,255,255,.25); }
-.app-icon b { font-family: var(--font-sign); font-size: 40px; font-weight: 900; line-height: 1; }
+.app-icon b { font-family: var(--font-sign); font-size: 40px; font-weight: 800; line-height: 1; }
 
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .between { justify-content: space-between; }
@@ -87,7 +87,7 @@ body:has(.app) { background: #F6EEDC; }
 .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 6px; }
 .field { background: var(--surface-2); border: 0; border-radius: 18px; padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 112px; color: var(--label); transition: transform .12s ease; }
 .field .label { font-size: 13px; font-weight: 700; color: var(--label-2); }
-.field .value { font-family: var(--font-sign); font-size: 30px; font-weight: 900; line-height: 1.3; letter-spacing: 0; }
+.field .value { font-family: var(--font-sign); font-size: 30px; font-weight: 800; line-height: 1.3; letter-spacing: -.5px; }
 .field .value.long { font-size: 22px; }
 /* The floor tile is a miniature of the real sign: red plate, black type, rule under the label. */
 .field.sign { background: var(--red); color: var(--black); }
@@ -171,12 +171,12 @@ body:has(.app) { background: #F6EEDC; }
 .overlay { position: fixed; inset: 0; background: var(--bg); overflow: auto; z-index: 30; padding: max(12px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); font-size: 17px; }
 .overlay > * { max-width: 540px; margin-left: auto; margin-right: auto; }
 .overlay-head { display: flex; justify-content: space-between; align-items: flex-end; margin: 10px 4px 10px; }
-.overlay-head h2 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.4px; }
+.overlay-head h2 { margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -.4px; }
 .overlay h3 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
 .compass { display: flex; align-items: center; gap: 18px; }
 .dial { width: 104px; height: 104px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; flex: none; }
 .needle { color: var(--tint-ink); transition: transform .15s linear; display: grid; }
-.dist { font-family: var(--font-sign); font-size: 34px; font-weight: 900; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.dist { font-family: var(--font-sign); font-size: 32px; font-weight: 800; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .map { width: 100%; height: 240px; border: 0; border-radius: var(--r-md); margin-top: 16px; display: block; }
 .nav { margin-top: 12px; }
 .nav a { flex: 1; }

@@ -193,11 +193,11 @@ export default function HanitiApp() {
     <div className="app" dir="rtl" lang="he">
       <header className="top">
         <div>
+          <p className="eyebrow">{new Date().toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" })}</p>
           <h1>חניתי</h1>
-          <p className="tag">איפה חניתי? כאן.</p>
         </div>
         <button className="gear" onClick={() => setSettingsOpen(true)} aria-label="הגדרות ושמירה אוטומטית">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
         </button>
@@ -205,8 +205,9 @@ export default function HanitiApp() {
 
       {!active && (
         <section className="card hero">
-          <h2>אין חניה שמורה</h2>
-          <p className="muted">כשאתם יוצאים מהרכב, לחצו פעם אחת. אחר כך צלמו את שלט הקומה כדי שנזכור גם קומה, אזור ומספר.</p>
+          <div className="app-icon" aria-hidden><b>P</b></div>
+          <h2>איפה חניתי? כאן.</h2>
+          <p className="muted">כשאתם יוצאים מהרכב, לחצו פעם אחת ונשמור את המקום. את הקומה אפשר לבחור בנגיעה, בלי לצלם.</p>
           <button className="primary big" onClick={() => saveParking()} disabled={saving}>
             {saving ? "מאתר מיקום…" : "שמרו חניה כאן"}
           </button>
@@ -226,7 +227,7 @@ export default function HanitiApp() {
             </div>
           )}
           <div className="row between">
-            <div>
+            <div className="meta">
               <div className="muted small">חניתם {ago(active.parkedAt)}{active.auto ? " · נשמר אוטומטית" : ""}</div>
               <div className="small muted">
                 {active.lat == null ? "בלי מיקום GPS" : active.accuracy && active.accuracy > 50
@@ -251,6 +252,10 @@ export default function HanitiApp() {
             })}
           </div>
 
+          {active.floor.source !== "ocr" && active.floor.status !== "conflict" && (
+            <FloorPick current={display(active.floor)} onPick={(label) => saveEdit("floor", label)} />
+          )}
+
           {photoUrl && <img className="photo" src={photoUrl} alt="תמונת השלט ששמרתם" />}
           {active.landmarks.length > 0 && <p className="small muted">ציוני דרך: {active.landmarks.join(" · ")}</p>}
 
@@ -266,7 +271,7 @@ export default function HanitiApp() {
 
           {!prev && !active.hasPhoto && !active.photoPromptDismissed && !ocr.busy && (
             <div className="prompt">
-              <p>שמרנו את מיקום הרכב. צילום קצר של השלט יעזור לנו לזכור את החניה המדויקת.</p>
+              <p>רוצים גם אזור ומספר? סריקה קצרה של השלט ונשמור הכל.</p>
               <div className="row">
                 <button className="secondary" onClick={() => setScanOpen(true)}>סרקו את השלט</button>
                 <button className="link" onClick={() => update({ ...active, photoPromptDismissed: true })}>לא עכשיו</button>
@@ -292,31 +297,31 @@ export default function HanitiApp() {
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
 
-      <section className="card">
-        <button className="row between plain" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}>
-          <strong>היסטוריה</strong><span className="muted">{sessions.length} {showHistory ? "▲" : "▼"}</span>
-        </button>
-        {showHistory && (
-          <ul className="history">
-            {sessions.length === 0 && <li className="muted">עוד אין חניות.</li>}
-            {sessions.map((s) => (
-              <li key={s.id}>
-                <div>
-                  <div>{new Date(s.parkedAt).toLocaleString("he-IL", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
-                  <div className="small muted" dir="ltr">{[display(s.floor), display(s.zone, "zone"), display(s.spot)].filter(Boolean).join(" · ") || "—"}</div>
-                </div>
-                <div className="row">
-                  {s.status === "active" && <span className="pill">פעילה</span>}
-                  <button className="link small" onClick={async () => { await deleteSession(s.id); await reload(); }}>מחיקה</button>
-                </div>
-              </li>
-            ))}
-            {sessions.length > 0 && (
-              <li><button className="link small danger" onClick={async () => { if (confirmDelete()) { await deleteAll(); await reload(); } }}>מחיקת כל המידע מהטלפון</button></li>
-            )}
-          </ul>
+      <h2 className="section-title">היסטוריה</h2>
+      <ul className="list">
+        <li>
+          <button className="disclosure" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}>
+            <span>{sessions.length ? `${sessions.length} חניות שמורות` : "עוד אין חניות"}</span>
+            <span className="muted" aria-hidden>{showHistory ? "⌃" : "⌄"}</span>
+          </button>
+        </li>
+        {showHistory && sessions.map((s) => (
+          <li key={s.id}>
+            <div className="meta">
+              <div>{new Date(s.parkedAt).toLocaleString("he-IL", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
+              <div className="small muted">{s.placeName ?? <span dir="ltr">{[display(s.floor), display(s.zone, "zone"), display(s.spot)].filter(Boolean).join(" · ") || "—"}</span>}</div>
+            </div>
+            <div className="row">
+              {s.status === "active" && <span className="pill">פעילה</span>}
+              <button className="link small danger" onClick={async () => { await deleteSession(s.id); await reload(); }}>מחיקה</button>
+            </div>
+          </li>
+        ))}
+        {showHistory && sessions.length > 0 && (
+          <li><button className="link small danger" onClick={async () => { if (confirmDelete()) { await deleteAll(); await reload(); } }}>מחיקת כל המידע מהטלפון</button></li>
         )}
-      </section>
+      </ul>
+      <div style={{ height: 16 }} />
 
       <InstallHint />
 
@@ -405,7 +410,9 @@ function Guidance({ s, photoUrl, onClose }: { s: Session; photoUrl: string | nul
         <section className="card">
           <div className="compass">
             <div className="dial" aria-hidden>
-              <div className="needle" style={{ transform: `rotate(${arrow ?? 0}deg)`, opacity: arrow == null ? 0.25 : 1 }}>▲</div>
+              <div className="needle" style={{ transform: `rotate(${arrow ?? 0}deg)`, opacity: arrow == null ? 0.25 : 1 }}>
+                <svg viewBox="0 0 24 24" width="52" height="52" fill="currentColor"><path d="M12 2 20 21 12 16.5 4 21z" /></svg>
+              </div>
             </div>
             <div>
               <div className="dist" dir="ltr">{dist == null ? "…" : dist < 1000 ? `${Math.round(dist)} מ׳` : `${(dist / 1000).toFixed(1)} ק״מ`}</div>
@@ -468,9 +475,28 @@ function InstallHint() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   return (
     <section className="card hint">
+      <div className="glyph" aria-hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
+      </div>
+      <div>
       <strong>הוסיפו את חניתי למסך הבית</strong>
       <p className="small">{ios ? "בספארי: כפתור השיתוף ↑ ← ״הוספה למסך הבית״." : "בתפריט הדפדפן: ״התקנת אפליקציה״ או ״הוספה למסך הבית״."} כך היא נפתחת כמו אפליקציה ועובדת גם בלי קליטה.</p>
       <button className="link small" onClick={() => { localStorage.setItem("haniti.installHintDismissed", "1"); setShow(false); }}>הבנתי</button>
+      </div>
     </section>
+  );
+}
+
+const FLOORS = ["-4", "-3", "-2", "-1", "0", "1", "2"];
+function FloorPick({ current, onPick }: { current: string | null; onPick: (label: string) => void }) {
+  return (
+    <div className="quick">
+      <p className="quick-label">{current ? "קומה נבחרה. לשנות?" : "באיזו קומה חניתם?"}</p>
+      <div className="chips" dir="ltr" role="group" aria-label="בחירת קומה">
+        {FLOORS.map((f) => (
+          <button key={f} className={`chipbtn ${current === f ? "on" : ""}`} aria-pressed={current === f} onClick={() => onPick(f)}>{f}</button>
+        ))}
+      </div>
+    </div>
   );
 }

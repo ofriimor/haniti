@@ -1,3 +1,4 @@
+import "@fontsource-variable/assistant";
 import "./globals.css";
 import "./app.css";
 import type { Metadata, Viewport } from "next";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F7F7F2" }, { media: "(prefers-color-scheme: dark)", color: "#111613" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F2F2F7" }, { media: "(prefers-color-scheme: dark)", color: "#000000" }],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

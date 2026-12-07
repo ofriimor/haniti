@@ -1,0 +1,7 @@
+{"_note": "SYNTHETIC values in the VERIFIED layer-970 schema (field names checked 2026-12-07). Not real lot data.",
+ "spatialReference": {"wkid": 4326},
+ "exceededTransferLimit": true,
+ "features": [
+  {"attributes": {"oid_hof": 1, "code_achoza": 11, "shem_chenyon": "חניון בדיקה א", "ktovet": "רחוב בדיקה 5, תל אביב-יפו", "lat": 32.0900, "lon": 34.7801, "status_chenyon": "פנוי", "tr_status_chenyon": 1733580000000, "mispar_mekomot_bchenyon": 0, "hearot_taarif": "תעריף לדוגמה"}, "geometry": {"x": 34.7801, "y": 32.0900}},
+  {"attributes": {"oid_hof": 2, "code_achoza": 12, "shem_chenyon": "חניון בדיקה ב", "ktovet": "רחוב בדיקה 28, תל אביב-יפו", "lat": 32.0797, "lon": 34.7718, "status_chenyon": "מלא", "tr_status_chenyon": 1733580000000, "mispar_mekomot_bchenyon": 240}, "geometry": {"x": 34.7718, "y": 32.0797}}
+ ]}

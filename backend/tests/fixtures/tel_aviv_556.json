@@ -1,0 +1,2 @@
+{"_note": "SYNTHETIC values in the VERIFIED layer-556 schema", "exceededTransferLimit": false,
+ "features": [{"attributes": {"oid": 7, "address": "רחוב ציבורי 1", "name": "חניון ציבורי לבדיקה", "num_vehicles": 120, "covered": "כן"}, "geometry": {"x": 34.7805, "y": 32.0898}}]}

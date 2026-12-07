@@ -1,0 +1,855 @@
+{
+ "run_id": "replay_suite_v1",
+ "data_kind": "synthetic",
+ "banner": "SYNTHETIC DATA — exercises logic only. Not evidence of real-world accuracy.",
+ "generated_at": "2026-12-07T16:41:08.185525+00:00",
+ "scenario_count": 144,
+ "ground_truth_parking_events": 156,
+ "metrics": [
+  {
+   "name": "parking_detection_precision",
+   "numerator": 156,
+   "denominator": 156,
+   "definition": "detected parking events that were real / all detected parking events",
+   "value": 1.0,
+   "ci_low": 0.976,
+   "ci_high": 1.0,
+   "segment": "all"
+  },
+  {
+   "name": "parking_detection_recall",
+   "numerator": 156,
+   "denominator": 156,
+   "definition": "real parking events detected / all real parking events",
+   "value": 1.0,
+   "ci_low": 0.976,
+   "ci_high": 1.0,
+   "segment": "all"
+  },
+  {
+   "name": "false_positive_rate",
+   "numerator": 0,
+   "denominator": 180,
+   "definition": "non-parking stops reported as parking / all non-parking stops",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0209,
+   "segment": "all"
+  },
+  {
+   "name": "false_negative_rate",
+   "numerator": 0,
+   "denominator": 156,
+   "definition": "real parking events missed / all real parking events",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.024,
+   "segment": "all"
+  },
+  {
+   "name": "parking_detection_precision",
+   "numerator": 84,
+   "denominator": 84,
+   "definition": "detected parking events that were real / all detected parking events",
+   "value": 1.0,
+   "ci_low": 0.9563,
+   "ci_high": 1.0,
+   "segment": "environment=open_air"
+  },
+  {
+   "name": "parking_detection_recall",
+   "numerator": 84,
+   "denominator": 84,
+   "definition": "real parking events detected / all real parking events",
+   "value": 1.0,
+   "ci_low": 0.9563,
+   "ci_high": 1.0,
+   "segment": "environment=open_air"
+  },
+  {
+   "name": "false_positive_rate",
+   "numerator": 0,
+   "denominator": 180,
+   "definition": "non-parking stops reported as parking / all non-parking stops",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0209,
+   "segment": "environment=open_air"
+  },
+  {
+   "name": "false_negative_rate",
+   "numerator": 0,
+   "denominator": 84,
+   "definition": "real parking events missed / all real parking events",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0437,
+   "segment": "environment=open_air"
+  },
+  {
+   "name": "parking_detection_precision",
+   "numerator": 72,
+   "denominator": 72,
+   "definition": "detected parking events that were real / all detected parking events",
+   "value": 1.0,
+   "ci_low": 0.9493,
+   "ci_high": 1.0,
+   "segment": "environment=underground"
+  },
+  {
+   "name": "parking_detection_recall",
+   "numerator": 72,
+   "denominator": 72,
+   "definition": "real parking events detected / all real parking events",
+   "value": 1.0,
+   "ci_low": 0.9493,
+   "ci_high": 1.0,
+   "segment": "environment=underground"
+  },
+  {
+   "name": "false_positive_rate",
+   "numerator": 0,
+   "denominator": 0,
+   "definition": "non-parking stops reported as parking / all non-parking stops",
+   "value": null,
+   "ci_low": null,
+   "ci_high": null,
+   "segment": "environment=underground"
+  },
+  {
+   "name": "false_negative_rate",
+   "numerator": 0,
+   "denominator": 72,
+   "definition": "real parking events missed / all real parking events",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0507,
+   "segment": "environment=underground"
+  },
+  {
+   "name": "floor_accuracy_conditional",
+   "numerator": 48,
+   "denominator": 60,
+   "definition": "correct floor / sessions where a floor value was shown",
+   "value": 0.8,
+   "ci_low": 0.6822,
+   "ci_high": 0.8817,
+   "segment": "all"
+  },
+  {
+   "name": "floor_success_end_to_end",
+   "numerator": 48,
+   "denominator": 72,
+   "definition": "correct floor / all sessions with ground-truth floor (missing counts as failure)",
+   "value": 0.6667,
+   "ci_low": 0.5518,
+   "ci_high": 0.7647,
+   "segment": "all"
+  },
+  {
+   "name": "floor_coverage",
+   "numerator": 60,
+   "denominator": 72,
+   "definition": "sessions where a floor value was shown / all sessions with ground truth",
+   "value": 0.8333,
+   "ci_low": 0.7309,
+   "ci_high": 0.902,
+   "segment": "all"
+  },
+  {
+   "name": "floor_unsupported_claims",
+   "numerator": 0,
+   "denominator": 60,
+   "definition": "wrong floor shown WITHOUT a disagreement warning / all floor values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0602,
+   "segment": "all"
+  },
+  {
+   "name": "floor_wrong_but_flagged",
+   "numerator": 12,
+   "denominator": 60,
+   "definition": "wrong floor shown WITH a 'sources disagree' warning / all floor values shown",
+   "value": 0.2,
+   "ci_low": 0.1183,
+   "ci_high": 0.3178,
+   "segment": "all"
+  },
+  {
+   "name": "zone_accuracy_conditional",
+   "numerator": 48,
+   "denominator": 48,
+   "definition": "correct zone / sessions where a zone value was shown",
+   "value": 1.0,
+   "ci_low": 0.9259,
+   "ci_high": 1.0,
+   "segment": "all"
+  },
+  {
+   "name": "zone_success_end_to_end",
+   "numerator": 48,
+   "denominator": 72,
+   "definition": "correct zone / all sessions with ground-truth zone (missing counts as failure)",
+   "value": 0.6667,
+   "ci_low": 0.5518,
+   "ci_high": 0.7647,
+   "segment": "all"
+  },
+  {
+   "name": "zone_coverage",
+   "numerator": 48,
+   "denominator": 72,
+   "definition": "sessions where a zone value was shown / all sessions with ground truth",
+   "value": 0.6667,
+   "ci_low": 0.5518,
+   "ci_high": 0.7647,
+   "segment": "all"
+  },
+  {
+   "name": "zone_unsupported_claims",
+   "numerator": 0,
+   "denominator": 48,
+   "definition": "wrong zone shown WITHOUT a disagreement warning / all zone values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0741,
+   "segment": "all"
+  },
+  {
+   "name": "zone_wrong_but_flagged",
+   "numerator": 0,
+   "denominator": 48,
+   "definition": "wrong zone shown WITH a 'sources disagree' warning / all zone values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0741,
+   "segment": "all"
+  },
+  {
+   "name": "spot_accuracy_conditional",
+   "numerator": 48,
+   "denominator": 48,
+   "definition": "correct spot / sessions where a spot value was shown",
+   "value": 1.0,
+   "ci_low": 0.9259,
+   "ci_high": 1.0,
+   "segment": "all"
+  },
+  {
+   "name": "spot_success_end_to_end",
+   "numerator": 48,
+   "denominator": 72,
+   "definition": "correct spot / all sessions with ground-truth spot (missing counts as failure)",
+   "value": 0.6667,
+   "ci_low": 0.5518,
+   "ci_high": 0.7647,
+   "segment": "all"
+  },
+  {
+   "name": "spot_coverage",
+   "numerator": 48,
+   "denominator": 72,
+   "definition": "sessions where a spot value was shown / all sessions with ground truth",
+   "value": 0.6667,
+   "ci_low": 0.5518,
+   "ci_high": 0.7647,
+   "segment": "all"
+  },
+  {
+   "name": "spot_unsupported_claims",
+   "numerator": 0,
+   "denominator": 48,
+   "definition": "wrong spot shown WITHOUT a disagreement warning / all spot values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0741,
+   "segment": "all"
+  },
+  {
+   "name": "spot_wrong_but_flagged",
+   "numerator": 0,
+   "denominator": 48,
+   "definition": "wrong spot shown WITH a 'sources disagree' warning / all spot values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0741,
+   "segment": "all"
+  },
+  {
+   "name": "floor_accuracy_conditional",
+   "numerator": 24,
+   "denominator": 24,
+   "definition": "correct floor / sessions where a floor value was shown",
+   "value": 1.0,
+   "ci_low": 0.862,
+   "ci_high": 1.0,
+   "segment": "kind=underground"
+  },
+  {
+   "name": "floor_success_end_to_end",
+   "numerator": 24,
+   "denominator": 24,
+   "definition": "correct floor / all sessions with ground-truth floor (missing counts as failure)",
+   "value": 1.0,
+   "ci_low": 0.862,
+   "ci_high": 1.0,
+   "segment": "kind=underground"
+  },
+  {
+   "name": "floor_coverage",
+   "numerator": 24,
+   "denominator": 24,
+   "definition": "sessions where a floor value was shown / all sessions with ground truth",
+   "value": 1.0,
+   "ci_low": 0.862,
+   "ci_high": 1.0,
+   "segment": "kind=underground"
+  },
+  {
+   "name": "floor_unsupported_claims",
+   "numerator": 0,
+   "denominator": 24,
+   "definition": "wrong floor shown WITHOUT a disagreement warning / all floor values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.138,
+   "segment": "kind=underground"
+  },
+  {
+   "name": "floor_wrong_but_flagged",
+   "numerator": 0,
+   "denominator": 24,
+   "definition": "wrong floor shown WITH a 'sources disagree' warning / all floor values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.138,
+   "segment": "kind=underground"
+  },
+  {
+   "name": "floor_accuracy_conditional",
+   "numerator": 12,
+   "denominator": 12,
+   "definition": "correct floor / sessions where a floor value was shown",
+   "value": 1.0,
+   "ci_low": 0.7575,
+   "ci_high": 1.0,
+   "segment": "kind=underground_no_photo"
+  },
+  {
+   "name": "floor_success_end_to_end",
+   "numerator": 12,
+   "denominator": 24,
+   "definition": "correct floor / all sessions with ground-truth floor (missing counts as failure)",
+   "value": 0.5,
+   "ci_low": 0.3143,
+   "ci_high": 0.6857,
+   "segment": "kind=underground_no_photo"
+  },
+  {
+   "name": "floor_coverage",
+   "numerator": 12,
+   "denominator": 24,
+   "definition": "sessions where a floor value was shown / all sessions with ground truth",
+   "value": 0.5,
+   "ci_low": 0.3143,
+   "ci_high": 0.6857,
+   "segment": "kind=underground_no_photo"
+  },
+  {
+   "name": "floor_unsupported_claims",
+   "numerator": 0,
+   "denominator": 12,
+   "definition": "wrong floor shown WITHOUT a disagreement warning / all floor values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.2425,
+   "segment": "kind=underground_no_photo"
+  },
+  {
+   "name": "floor_wrong_but_flagged",
+   "numerator": 0,
+   "denominator": 12,
+   "definition": "wrong floor shown WITH a 'sources disagree' warning / all floor values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.2425,
+   "segment": "kind=underground_no_photo"
+  },
+  {
+   "name": "floor_accuracy_conditional",
+   "numerator": 0,
+   "denominator": 12,
+   "definition": "correct floor / sessions where a floor value was shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.2425,
+   "segment": "kind=underground_wrong_sign"
+  },
+  {
+   "name": "floor_success_end_to_end",
+   "numerator": 0,
+   "denominator": 12,
+   "definition": "correct floor / all sessions with ground-truth floor (missing counts as failure)",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.2425,
+   "segment": "kind=underground_wrong_sign"
+  },
+  {
+   "name": "floor_coverage",
+   "numerator": 12,
+   "denominator": 12,
+   "definition": "sessions where a floor value was shown / all sessions with ground truth",
+   "value": 1.0,
+   "ci_low": 0.7575,
+   "ci_high": 1.0,
+   "segment": "kind=underground_wrong_sign"
+  },
+  {
+   "name": "floor_unsupported_claims",
+   "numerator": 0,
+   "denominator": 12,
+   "definition": "wrong floor shown WITHOUT a disagreement warning / all floor values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.2425,
+   "segment": "kind=underground_wrong_sign"
+  },
+  {
+   "name": "floor_wrong_but_flagged",
+   "numerator": 12,
+   "denominator": 12,
+   "definition": "wrong floor shown WITH a 'sources disagree' warning / all floor values shown",
+   "value": 1.0,
+   "ci_low": 0.7575,
+   "ci_high": 1.0,
+   "segment": "kind=underground_wrong_sign"
+  },
+  {
+   "name": "floor_accuracy_conditional",
+   "numerator": 12,
+   "denominator": 12,
+   "definition": "correct floor / sessions where a floor value was shown",
+   "value": 1.0,
+   "ci_low": 0.7575,
+   "ci_high": 1.0,
+   "segment": "kind=underground_split"
+  },
+  {
+   "name": "floor_success_end_to_end",
+   "numerator": 12,
+   "denominator": 12,
+   "definition": "correct floor / all sessions with ground-truth floor (missing counts as failure)",
+   "value": 1.0,
+   "ci_low": 0.7575,
+   "ci_high": 1.0,
+   "segment": "kind=underground_split"
+  },
+  {
+   "name": "floor_coverage",
+   "numerator": 12,
+   "denominator": 12,
+   "definition": "sessions where a floor value was shown / all sessions with ground truth",
+   "value": 1.0,
+   "ci_low": 0.7575,
+   "ci_high": 1.0,
+   "segment": "kind=underground_split"
+  },
+  {
+   "name": "floor_unsupported_claims",
+   "numerator": 0,
+   "denominator": 12,
+   "definition": "wrong floor shown WITHOUT a disagreement warning / all floor values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.2425,
+   "segment": "kind=underground_split"
+  },
+  {
+   "name": "floor_wrong_but_flagged",
+   "numerator": 0,
+   "denominator": 12,
+   "definition": "wrong floor shown WITH a 'sources disagree' warning / all floor values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.2425,
+   "segment": "kind=underground_split"
+  },
+  {
+   "name": "floor_barometer_only_accuracy_conditional",
+   "numerator": 48,
+   "denominator": 48,
+   "definition": "correct floor_barometer_only / sessions where a floor_barometer_only value was shown",
+   "value": 1.0,
+   "ci_low": 0.9259,
+   "ci_high": 1.0,
+   "segment": "calibrated_profile"
+  },
+  {
+   "name": "floor_barometer_only_success_end_to_end",
+   "numerator": 48,
+   "denominator": 72,
+   "definition": "correct floor_barometer_only / all sessions with ground-truth floor_barometer_only (missing counts as failure)",
+   "value": 0.6667,
+   "ci_low": 0.5518,
+   "ci_high": 0.7647,
+   "segment": "calibrated_profile"
+  },
+  {
+   "name": "floor_barometer_only_coverage",
+   "numerator": 48,
+   "denominator": 72,
+   "definition": "sessions where a floor_barometer_only value was shown / all sessions with ground truth",
+   "value": 0.6667,
+   "ci_low": 0.5518,
+   "ci_high": 0.7647,
+   "segment": "calibrated_profile"
+  },
+  {
+   "name": "floor_barometer_only_unsupported_claims",
+   "numerator": 0,
+   "denominator": 48,
+   "definition": "wrong floor_barometer_only shown WITHOUT a disagreement warning / all floor_barometer_only values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0741,
+   "segment": "calibrated_profile"
+  },
+  {
+   "name": "floor_barometer_only_wrong_but_flagged",
+   "numerator": 0,
+   "denominator": 48,
+   "definition": "wrong floor_barometer_only shown WITH a 'sources disagree' warning / all floor_barometer_only values shown",
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0741,
+   "segment": "calibrated_profile"
+  }
+ ],
+ "distributions": [
+  {
+   "name": "horizontal_error_all",
+   "n": 156,
+   "median": 5.006,
+   "p90": 81.085,
+   "median_ci": [
+    3.331,
+    29.458
+   ],
+   "unit": "m"
+  },
+  {
+   "name": "horizontal_error_open_air",
+   "n": 84,
+   "median": 2.069,
+   "p90": 4.287,
+   "median_ci": [
+    1.592,
+    2.768
+   ],
+   "unit": "m"
+  },
+  {
+   "name": "horizontal_error_underground",
+   "n": 72,
+   "median": 64.916,
+   "p90": 85.326,
+   "median_ci": [
+    50.676,
+    74.713
+   ],
+   "unit": "m"
+  }
+ ],
+ "calibration": {
+  "detection": {
+   "ece": 0.2923,
+   "bins": [
+    {
+     "lo": 0.0,
+     "hi": 0.1,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.1,
+     "hi": 0.2,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.2,
+     "hi": 0.3,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.3,
+     "hi": 0.4,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.4,
+     "hi": 0.5,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.5,
+     "hi": 0.6,
+     "n": 12,
+     "mean_confidence": 0.55,
+     "accuracy": 1.0
+    },
+    {
+     "lo": 0.6,
+     "hi": 0.7,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.7,
+     "hi": 0.8,
+     "n": 132,
+     "mean_confidence": 0.7,
+     "accuracy": 1.0
+    },
+    {
+     "lo": 0.8,
+     "hi": 0.9,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.9,
+     "hi": 1.0,
+     "n": 12,
+     "mean_confidence": 0.95,
+     "accuracy": 1.0
+    }
+   ],
+   "n": 156,
+   "note": "Scores are heuristic until this ECE is computed on real-world ground truth."
+  },
+  "floor": {
+   "ece": 0.2173,
+   "bins": [
+    {
+     "lo": 0.0,
+     "hi": 0.1,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.1,
+     "hi": 0.2,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.2,
+     "hi": 0.3,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.3,
+     "hi": 0.4,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.4,
+     "hi": 0.5,
+     "n": 12,
+     "mean_confidence": 0.443,
+     "accuracy": 0.0
+    },
+    {
+     "lo": 0.5,
+     "hi": 0.6,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.6,
+     "hi": 0.7,
+     "n": 12,
+     "mean_confidence": 0.689,
+     "accuracy": 1.0
+    },
+    {
+     "lo": 0.7,
+     "hi": 0.8,
+     "n": 0,
+     "mean_confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.8,
+     "hi": 0.9,
+     "n": 13,
+     "mean_confidence": 0.825,
+     "accuracy": 1.0
+    },
+    {
+     "lo": 0.9,
+     "hi": 1.0,
+     "n": 23,
+     "mean_confidence": 0.925,
+     "accuracy": 1.0
+    }
+   ],
+   "n": 60,
+   "note": "Scores are heuristic until this ECE is computed on real-world ground truth."
+  }
+ },
+ "suppressed_low_confidence_candidates": 12,
+ "current_session_checks": {
+  "passed": 24,
+  "total": 24
+ },
+ "not_measurable_on_this_data": [
+  "battery_consumption",
+  "time_to_locate_vehicle",
+  "number_of_user_interactions",
+  "route_completion_rate",
+  "provider_latency"
+ ],
+ "failures": [
+  {
+   "scenario": "underground-2700",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2701",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2702",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2703",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2704",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2705",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2706",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2707",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2708",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2709",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2710",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  },
+  {
+   "scenario": "underground-2711",
+   "type": "wrong_floor",
+   "shown": {
+    "label": "-4",
+    "level": -4
+   },
+   "truth": "-3",
+   "source": "ocr"
+  }
+ ]
+}

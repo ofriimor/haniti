@@ -4,7 +4,7 @@ Retrieved 2026-12-07. Source IDs refer to `SOURCES.md`. Lab results below are **
 
 ## 1. iOS platform capabilities that decide the architecture
 
-| Capability | What is verified | Consequence for ParkTrace |
+| Capability | What is verified | Consequence for Haniti |
 |---|---|---|
 | Car Bluetooth/CarPlay disconnect | Apple Maps uses it [A1]. No public API lets a third-party app observe arbitrary car Bluetooth or CarPlay disconnect. | We do **not** claim to detect it directly. |
 | Shortcuts personal automation | CarPlay triggers can run without asking; Bluetooth triggers are on Apple's "cannot run automatically" list in the guide versions we read [A3]; iOS 17 added an "Ask Before Running" step users must disable [A3]. | Ship an App Intent `SaveParkingIntent`. Guide users to a **CarPlay-disconnect** automation (zero-touch). Bluetooth automation is offered but documented as "may prompt". |
@@ -64,7 +64,7 @@ Retrieved 2026-12-07. Source IDs refer to `SOURCES.md`. Lab results below are **
 
 ## 3. Techniques considered
 
-| Technique | Use in ParkTrace | Status |
+| Technique | Use in Haniti | Status |
 |---|---|---|
 | Rule-based HMM-like state machine with debouncing | Parking session lifecycle | **P0, implemented** |
 | Evidence fusion with source-priority + contradiction detection | Field-level estimates | **P0, implemented** |

@@ -280,6 +280,6 @@
  ],
  "title": "ParkingSessionView",
  "type": "object",
- "$id": "https://parktrace.example/contracts/parking_session.schema.json",
+ "$id": "https://haniti.example/contracts/parking_session.schema.json",
  "description": "ParkingSessionView contract (backend + iOS). Unknown values MUST be null; spot only from ocr|user|provider_lpr|manual_save."
 }

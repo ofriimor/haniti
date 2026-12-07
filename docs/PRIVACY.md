@@ -24,11 +24,11 @@
 | Ground truth | Tester-only, separate consent purpose `ground_truth`. |
 
 ## ⚖️ Questions for counsel
-1. Does an opt-in, user-initiated parking-location backup make ParkTrace a "database owner/controller" requiring registration or a DPO at expected scale? What thresholds apply?
+1. Does an opt-in, user-initiated parking-location backup make Haniti a "database owner/controller" requiring registration or a DPO at expected scale? What thresholds apply?
 2. Is explicit consent at the sync toggle sufficient for Data of Special Sensitivity, and what wording/record is required?
 3. For operator LPR integrations: who is controller vs. holder (processor)? Required contract clauses? Can an operator disclose a car's space to an app user who proves ownership — and what proof is adequate?
 4. Are Tel Aviv GIS layer terms equivalent to the TLV open-data portal licence (attribution, redistribution)?
 5. Cross-border transfer: is hosting outside Israel (e.g., EU region) permitted for this data, and under which conditions?
 6. Data-subject rights response timelines and logging obligations under Amendment 13.
 7. Breach-notification obligations and timelines.
-8. Store-listing privacy labels vs. actual data flows (App Store privacy manifest drafted in `apps/ios/ParkTrace/Resources/PrivacyInfo.xcprivacy`).
+8. Store-listing privacy labels vs. actual data flows (App Store privacy manifest drafted in `apps/ios/Haniti/Resources/PrivacyInfo.xcprivacy`).

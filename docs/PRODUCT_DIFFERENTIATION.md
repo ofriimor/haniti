@@ -2,7 +2,7 @@
 
 Baseline to beat: **Apple Maps / Google Maps parked car** — free, automatic, outdoor-accurate, no floor/zone/spot [A1, C1].
 
-| Dimension | Maps apps | Photo apps | Facility LPR (Park Assist/Quercus) | **ParkTrace MVP** |
+| Dimension | Maps apps | Photo apps | Facility LPR (Park Assist/Quercus) | **Haniti MVP** |
 |---|---|---|---|---|
 | Capture effort | Zero (with car link) | 2–3 taps | Zero (in equipped garages) | Zero via CarPlay Shortcut or motion; 1 tap manual |
 | Floor | ❌ | Manual | ✅ | OCR from one photo; barometer *estimate* (experimental) |

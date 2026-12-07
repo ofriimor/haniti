@@ -18,7 +18,7 @@ Format: ID · decision · why · reversibility.
 
 **D-008 Heuristic confidence scores are labeled heuristic.** `confidence_kind: "heuristic"` until calibrated against pilot ground truth (spec §9). The evaluation harness includes a reliability-diagram/ECE computation for when real data exists.
 
-**D-009 Storage.** iOS: SwiftData (local). Backend: PostgreSQL + PostGIS in Docker; SQLite for unit tests. Spatial column added only on PostgreSQL via Alembic when `PARKTRACE_ENABLE_POSTGIS=true`. Why: workspace has no PostGIS; keeps tests hermetic. PostGIS path is unverified in this environment.
+**D-009 Storage.** iOS: SwiftData (local). Backend: PostgreSQL + PostGIS in Docker; SQLite for unit tests. Spatial column added only on PostgreSQL via Alembic when `HANITI_ENABLE_POSTGIS=true`. Why: workspace has no PostGIS; keeps tests hermetic. PostGIS path is unverified in this environment.
 
 **D-010 Auth = anonymous device credentials.** `POST /v1/devices` returns a random 256-bit token; server stores only SHA-256. No email/password in MVP (no account recovery problem). Accounts are a P1 decision.
 
@@ -31,3 +31,5 @@ Format: ID · decision · why · reversibility.
 **D-014 Tel Aviv GIS queried with `outSR=4326`.** Avoids shipping an ITM (EPSG:2039) transform; layers natively use 2039 (D4).
 
 **D-015 Hebrew-first i18n via platform catalogs, geography via `RegionProfile`.** Israel-specific facts (plate formats, floor conventions, timezone, providers) live in `RegionProfile("IL")`, not the localization engine (spec §3).
+
+**D-016 Product renamed ParkTrace → חניתי (Haniti)** (2026-12-07). Hebrew display name "חניתי", Latin "Haniti"; tagline "איפה חניתי? כאן." Identifiers renamed (bundle id prefix `com.haniti`, App Group `group.com.haniti.shared`, URL scheme `haniti://`, env prefix `HANITI_`, Swift package `HanitiCore`). A web search found no app with this name; App Store, trademark and domain availability still to be confirmed before launch.

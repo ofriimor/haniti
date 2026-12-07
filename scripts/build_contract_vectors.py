@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate packages/contracts/test_vectors/state_machine_cases.json (golden outputs of the
-Python reference). The Swift ParkTraceCore tests replay the same events and must match."""
+Python reference). The Swift HanitiCore tests replay the same events and must match."""
 import json
 import sys
 from pathlib import Path

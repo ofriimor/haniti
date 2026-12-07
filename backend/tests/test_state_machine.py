@@ -182,7 +182,7 @@ def test_navigation_started_enters_returning():
 
 
 def test_shared_state_machine_vectors():
-    """Same vectors run in Swift (ParkTraceCoreTests) — keeps both implementations in step."""
+    """Same vectors run in Swift (HanitiCoreTests) — keeps both implementations in step."""
     vectors = json.loads((REPO / "packages/contracts/test_vectors/state_machine_cases.json").read_text())
     for case in vectors["cases"]:
         m = ParkingStateMachine()

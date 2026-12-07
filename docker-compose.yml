@@ -4,15 +4,15 @@ services:
   db:
     image: postgis/postgis:16-3.4
     environment:
-      POSTGRES_DB: parktrace
-      POSTGRES_USER: parktrace
+      POSTGRES_DB: haniti
+      POSTGRES_USER: haniti
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
     secrets: [db_password]
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U parktrace -d parktrace"]
+      test: ["CMD-SHELL", "pg_isready -U haniti -d haniti"]
       interval: 5s
       retries: 20
     ports: ["127.0.0.1:5432:5432"]
@@ -22,7 +22,7 @@ services:
     command: ["alembic", "upgrade", "head"]
     env_file: .env
     environment:
-      PARKTRACE_ENABLE_POSTGIS: "true"
+      HANITI_ENABLE_POSTGIS: "true"
     depends_on:
       db: {condition: service_healthy}
 
@@ -30,7 +30,7 @@ services:
     build: ./backend
     env_file: .env
     environment:
-      PARKTRACE_ENABLE_POSTGIS: "true"
+      HANITI_ENABLE_POSTGIS: "true"
     depends_on:
       migrate: {condition: service_completed_successfully}
     ports: ["127.0.0.1:8000:8000"]
@@ -42,9 +42,9 @@ services:
   admin:
     build: ./apps/admin
     environment:
-      PARKTRACE_API_URL: http://api:8000
-      PARKTRACE_ADMIN_TOKEN: ${PARKTRACE_ADMIN_TOKEN:?set in .env}
-      PARKTRACE_REPORTS_DIR: /reports
+      HANITI_API_URL: http://api:8000
+      HANITI_ADMIN_TOKEN: ${HANITI_ADMIN_TOKEN:?set in .env}
+      HANITI_REPORTS_DIR: /reports
     volumes:
       - ./reports:/reports:ro
     depends_on:
@@ -56,8 +56,8 @@ services:
     entrypoint: ["/bin/sh", "/backup/backup.sh"]
     environment:
       PGHOST: db
-      PGUSER: parktrace
-      PGDATABASE: parktrace
+      PGUSER: haniti
+      PGDATABASE: haniti
       PGPASSWORD_FILE: /run/secrets/db_password
       BACKUP_RETENTION_DAYS: "14"
     secrets: [db_password]

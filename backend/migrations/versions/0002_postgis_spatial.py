@@ -1,6 +1,6 @@
 """PostGIS geography columns + GiST indexes (PostgreSQL only, opt-in).
 
-Runs only when the dialect is PostgreSQL AND PARKTRACE_ENABLE_POSTGIS=true. On SQLite and on
+Runs only when the dialect is PostgreSQL AND HANITI_ENABLE_POSTGIS=true. On SQLite and on
 PostgreSQL without PostGIS this is a no-op, so tests and plain-Postgres dev setups still work.
 NOTE: not executed in the build workspace (no PostGIS there) — see docs/KNOWN_LIMITATIONS.md.
 

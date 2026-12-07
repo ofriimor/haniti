@@ -40,7 +40,7 @@ For every pilot session record: facility, floor, zone, spot, parking time, devic
 - Sample-size note: with 100 sessions, a 95 % observed rate has a CI roughly ±4–5 pp; segment-level claims (n≈20) will be wide.
 
 ## 5. Competitor benchmark protocol (§24)
-Same garage, same day, same phones side by side (or alternating sessions), same placement. Arms: Apple Maps Parked Car, Google Maps saved parking (iOS auto-save), one photo-reminder app, ParkTrace. Measure capture success, floor correctness, time to locate, interactions, notifications, setup steps, battery, offline. Use `services/evaluation.compare()`; it refuses to compute an improvement without comparable data. **No competitor numbers have been collected.**
+Same garage, same day, same phones side by side (or alternating sessions), same placement. Arms: Apple Maps Parked Car, Google Maps saved parking (iOS auto-save), one photo-reminder app, Haniti. Measure capture success, floor correctness, time to locate, interactions, notifications, setup steps, battery, offline. Use `services/evaluation.compare()`; it refuses to compute an improvement without comparable data. **No competitor numbers have been collected.**
 
 ## 6. Battery protocol
 Same device, alternating ON/OFF days (≥5 each), similar usage pattern, Low Power Mode off; log via Diagnostics; analyse with `scripts/analyze_battery.py`. Report confounders.

@@ -1,7 +1,7 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "ParkTrace API",
+  "title": "Haniti API",
   "description": "Parking intelligence backend. Local-first: the iOS app works without it. Vehicle location is treated as sensitive personal data. There is intentionally no endpoint that returns a vehicle location from a licence plate.",
   "version": "0.1.0"
  },

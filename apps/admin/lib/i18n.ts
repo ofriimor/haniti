@@ -1,7 +1,7 @@
 export type Lang = "he" | "en";
 
 const dict = {
-  title: { he: "ParkTrace — לוח הערכה", en: "ParkTrace — Evaluation dashboard" },
+  title: { he: "חניתי — לוח הערכה", en: "Haniti — Evaluation dashboard" },
   overview: { he: "סקירה", en: "Overview" },
   metrics: { he: "מדדים", en: "Metrics" },
   failures: { he: "מקרי כשל", en: "Failures" },
@@ -19,8 +19,8 @@ const dict = {
   suppressed: { he: "מועמדים חלשים שלא הוצגו", en: "Suppressed weak candidates" },
   notMeasurable: { he: "לא ניתן למדידה בנתונים אלה", en: "Not measurable on this data" },
   aggregatesOnly: { he: "תצוגה מצרפית בלבד — אין כאן מיקומי משתמשים.", en: "Aggregates only — no user locations are shown here." },
-  providerApiNeeded: { he: "בריאות ספקים זמינה רק מול ה-API (הגדירו PARKTRACE_API_URL ו-PARKTRACE_ADMIN_TOKEN).",
-                       en: "Provider health needs the API (set PARKTRACE_API_URL and PARKTRACE_ADMIN_TOKEN)." },
+  providerApiNeeded: { he: "בריאות ספקים זמינה רק מול ה-API (הגדירו HANITI_API_URL ו-HANITI_ADMIN_TOKEN).",
+                       en: "Provider health needs the API (set HANITI_API_URL and HANITI_ADMIN_TOKEN)." },
   status: { he: "מצב", en: "Status" },
   latency: { he: "השהיה (ms)", en: "Latency (ms)" },
   synthetic: { he: "סינתטי", en: "Synthetic" },

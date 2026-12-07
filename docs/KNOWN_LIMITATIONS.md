@@ -1,7 +1,7 @@
 # Known Limitations (honest list)
 
 ## Not executed in the build environment
-- **iOS app was not compiled, run, or tested.** No Swift toolchain/Xcode; Swift sources (app, widget, intents, ParkTraceCore tests) are unverified. Expect compile fixes on first Xcode build. Steps: `IOS_BUILD.md`.
+- **iOS app was not compiled, run, or tested.** No Swift toolchain/Xcode; Swift sources (app, widget, intents, HanitiCore tests) are unverified. Expect compile fixes on first Xcode build. Steps: `IOS_BUILD.md`.
 - **Docker Compose / PostGIS** not run (no Docker daemon; no PostGIS package). Migrations were run on SQLite and plain PostgreSQL 16 (PostGIS step is a no-op there).
 - **Live provider calls** not made from code: the workspace shell cannot reach `gisn.tel-aviv.gov.il` or Overpass. Schemas were verified via a separate fetch tool; adapters are tested on fixtures. Run `scripts/smoke_tel_aviv.py` on a networked machine.
 

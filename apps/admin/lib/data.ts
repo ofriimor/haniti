@@ -12,8 +12,8 @@ export type Report = { run_id: string; data_kind: "synthetic" | "laboratory" | "
   not_measurable_on_this_data: string[]; calibration: { detection: { ece: number | null; n: number }; floor: { ece: number | null; n: number } };
   current_session_checks: { passed: number; total: number } };
 
-const API = process.env.PARKTRACE_API_URL;
-const TOKEN = process.env.PARKTRACE_ADMIN_TOKEN;
+const API = process.env.HANITI_API_URL;
+const TOKEN = process.env.HANITI_ADMIN_TOKEN;
 
 async function api<T>(p: string): Promise<T | null> {
   if (!API || !TOKEN) return null;
@@ -27,7 +27,7 @@ async function api<T>(p: string): Promise<T | null> {
 export async function latestReport(): Promise<{ report: Report | null; origin: string }> {
   // Vercel/serverless: reports are copied into ./data at build time (scripts/copy-reports.mjs),
   // because files outside the project root are not shipped with the deployment.
-  const dir = process.env.PARKTRACE_REPORTS_DIR ?? path.join(process.cwd(), "data");
+  const dir = process.env.HANITI_REPORTS_DIR ?? path.join(process.cwd(), "data");
   try {
     const files = (await fs.readdir(dir)).filter((f) => f.startsWith("evaluation_") && f.endsWith(".json"));
     if (!files.length) return { report: null, origin: dir };

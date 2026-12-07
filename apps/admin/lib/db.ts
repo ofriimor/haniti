@@ -21,7 +21,17 @@ export type Session = {
   hasPhoto: boolean;
   photoPromptDismissed: boolean;
   note: string;
+  placeName?: string | null;     // nearest named parking facility (OpenStreetMap), if any
+  address?: string | null;       // street address (OpenStreetMap Nominatim)
+  auto?: boolean;                // saved by the CarPlay/Bluetooth Shortcut (?save=1)
+  engine?: "smart" | "local";    // which reader produced the sign values
 };
+
+export type Settings = { smartReading: boolean };
+export function getSettings(): Settings {
+  try { return { smartReading: false, ...JSON.parse(localStorage.getItem("haniti.settings") ?? "{}") }; } catch { return { smartReading: false }; }
+}
+export function setSettings(s: Settings) { localStorage.setItem("haniti.settings", JSON.stringify(s)); }
 
 const DB = "haniti";
 const VERSION = 1;

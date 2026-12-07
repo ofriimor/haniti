@@ -61,3 +61,22 @@
 .nav { margin-top: 12px; }
 .nav a { flex: 1; }
 .field.static { min-height: 84px; }
+.gear { background: var(--surface) !important; border: 1px solid var(--border) !important; width: 44px; height: 44px; border-radius: 14px !important; font-size: 22px; color: var(--primary); }
+.ctx { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: color-mix(in srgb, var(--secondary) 10%, var(--surface)); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+.ctx.good { background: color-mix(in srgb, var(--secondary) 22%, var(--surface)); }
+.ctx .secondary { flex: none; }
+.place { margin-bottom: 8px; }
+.place strong { font-size: 18px; }
+.place-line { margin: 0 4px 12px; }
+.sheet.tall { max-height: 88vh; overflow: auto; }
+.set { border-top: 1px solid var(--border); padding: 14px 0; }
+.steps { padding-inline-start: 20px; margin: 8px 0; line-height: 1.7; }
+.url { flex: 1; background: var(--bg); padding: 10px; border-radius: 10px; font-size: 13px; overflow-x: auto; white-space: nowrap; }
+.set input[type=checkbox] { width: 26px; height: 26px; flex: none; accent-color: var(--secondary); }
+.scan { position: fixed; inset: 0; background: #000; z-index: 60; }
+.scan-video { width: 100%; height: 100%; object-fit: cover; }
+.scan-frame { position: absolute; inset: 22% 10% 34%; border: 3px solid rgba(255,255,255,.85); border-radius: 18px; box-shadow: 0 0 0 9999px rgba(0,0,0,.35); }
+.scan-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
+.scan-status { font-weight: 700; margin-bottom: 12px; text-align: center; }
+.scan .primary { flex: 1; min-height: 52px; }
+.link.light { color: #fff; }

@@ -343,7 +343,8 @@ function Guidance({ s, photoUrl, onClose }: { s: Session; photoUrl: string | nul
               {!compassAsk && heading == null && <div className="small muted">אין מצפן זמין. השתמשו במפה.</div>}
             </div>
           </div>
-          <iframe className="map" title="מפת מיקום הרכב" src={l!.osmEmbed} loading="lazy" referrerPolicy="no-referrer" />
+          <iframe className="map" title="מפת מיקום הרכב" src={l!.osmEmbed} loading="lazy" />
+          <p className="small muted">המפה נטענת מ-OpenStreetMap. כדי להציג אותה, מיקום החניה נשלח אליהם.</p>
           <div className="row nav">
             <a className="secondary" href={l!.waze} target="_blank" rel="noreferrer">Waze</a>
             <a className="secondary" href={l!.google} target="_blank" rel="noreferrer">Google Maps</a>

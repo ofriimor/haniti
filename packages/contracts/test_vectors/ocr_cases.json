@@ -1,0 +1,25 @@
+{
+  "description": "Shared OCR signage parsing vectors. Consumed by backend/tests/test_ocr_parser.py and apps/ios/ParkTraceCore/Tests. SYNTHETIC strings written to cover Israeli signage conventions; not real OCR output.",
+  "cases": [
+    {"id": "he_minus_word", "lines": [{"text": "קומה מינוס 2", "confidence": 0.95}], "expect": {"floor_label": "-2", "floor_level": -2}},
+    {"id": "he_bidi_trailing_minus", "lines": [{"text": "קומה 3-", "confidence": 0.9}], "expect": {"floor_label": "-3", "floor_level": -3}},
+    {"id": "he_unicode_minus", "lines": [{"text": "קומה −1", "confidence": 0.9}], "expect": {"floor_label": "-1", "floor_level": -1}},
+    {"id": "en_level", "lines": [{"text": "Level 4", "confidence": 0.9}], "expect": {"floor_label": "4", "floor_level": 4}},
+    {"id": "basement_prefix", "lines": [{"text": "B3", "confidence": 0.92}], "expect": {"floor_label": "B3", "floor_level": -3}},
+    {"id": "p_label_only", "lines": [{"text": "P2", "confidence": 0.92}], "expect": {"floor_label": "P2", "floor_level": null}},
+    {"id": "bare_signed", "lines": [{"text": "-2", "confidence": 0.9}], "expect": {"floor_label": "-2", "floor_level": -2}},
+    {"id": "letter_number_spot", "lines": [{"text": "C124", "confidence": 0.9}], "expect": {"spot": "C124", "zone": "C"}},
+    {"id": "he_spot_word", "lines": [{"text": "חניה 147", "confidence": 0.9}], "expect": {"spot": "147"}},
+    {"id": "he_colour_zone", "lines": [{"text": "אזור כחול", "confidence": 0.9}], "expect": {"zone": "blue", "colour": "blue"}},
+    {"id": "he_zone_letter", "lines": [{"text": "אזור C", "confidence": 0.9}], "expect": {"zone": "C"}},
+    {"id": "he_zone_hebrew_letter", "lines": [{"text": "אזור ב", "confidence": 0.9}], "expect": {"zone": "ב"}},
+    {"id": "elevator_not_zone", "lines": [{"text": "מעלית B", "confidence": 0.9}], "expect": {"zone": null, "elevators_count": 1}},
+    {"id": "plate_rejected_7", "lines": [{"text": "12-345-67", "confidence": 0.95}], "expect": {"spot": null, "rejected_reason": "licence_plate_format"}},
+    {"id": "plate_rejected_8", "lines": [{"text": "123-45-678", "confidence": 0.95}], "expect": {"spot": null, "rejected_reason": "licence_plate_format"}},
+    {"id": "plate_next_to_sign", "lines": [{"text": "קומה מינוס 1", "confidence": 0.9}, {"text": "45-678-91", "confidence": 0.9}, {"text": "D 12", "confidence": 0.3}], "expect": {"floor_level": -1, "spot": null, "rejected_reason": "licence_plate_format"}},
+    {"id": "low_confidence_ignored", "lines": [{"text": "קומה 5", "confidence": 0.2}], "expect": {"floor_label": null}},
+    {"id": "combined_sign", "lines": [{"text": "קומה 2- אזור C", "confidence": 0.9}, {"text": "C124", "confidence": 0.85}], "expect": {"floor_level": -2, "zone": "C", "spot": "C124"}},
+    {"id": "conflicting_floors", "lines": [{"text": "קומה מינוס 2", "confidence": 0.9}, {"text": "B3", "confidence": 0.9}], "expect": {"conflicts": ["floor"]}},
+    {"id": "floor_and_spot_not_long_number", "lines": [{"text": "קומה 2 - חניה 147", "confidence": 0.9}], "expect": {"floor_level": 2, "spot": "147"}}
+  ]
+}

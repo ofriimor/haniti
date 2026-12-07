@@ -1,0 +1,285 @@
+{
+ "$defs": {
+  "Alternative": {
+   "properties": {
+    "value": {
+     "title": "Value"
+    },
+    "source": {
+     "$ref": "#/$defs/EvidenceSource"
+    },
+    "score": {
+     "title": "Score",
+     "type": "number"
+    }
+   },
+   "required": [
+    "value",
+    "source",
+    "score"
+   ],
+   "title": "Alternative",
+   "type": "object"
+  },
+  "EvidenceSource": {
+   "enum": [
+    "gps",
+    "motion",
+    "barometer",
+    "barometer_calibrated",
+    "ocr",
+    "user",
+    "manual_save",
+    "shortcut",
+    "provider_lpr",
+    "facility_match",
+    "pdr"
+   ],
+   "title": "EvidenceSource",
+   "type": "string"
+  },
+  "FieldEstimate": {
+   "description": "One field of the parking location (facility, location, floor, zone, spot, ...).",
+   "properties": {
+    "value": {
+     "anyOf": [
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/EvidenceSource"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "observed_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Observed At"
+    },
+    "uncertainty": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Uncertainty"
+    },
+    "verification_status": {
+     "$ref": "#/$defs/VerificationStatus",
+     "default": "unknown"
+    },
+    "confidence": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Confidence"
+    },
+    "confidence_kind": {
+     "default": "heuristic",
+     "enum": [
+      "heuristic",
+      "calibrated"
+     ],
+     "title": "Confidence Kind",
+     "type": "string"
+    },
+    "conflicting": {
+     "default": false,
+     "title": "Conflicting",
+     "type": "boolean"
+    },
+    "alternatives": {
+     "items": {
+      "$ref": "#/$defs/Alternative"
+     },
+     "title": "Alternatives",
+     "type": "array"
+    },
+    "explanation": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Explanation"
+    }
+   },
+   "title": "FieldEstimate",
+   "type": "object"
+  },
+  "NavigationCapability": {
+   "properties": {
+    "outdoor_available": {
+     "default": false,
+     "title": "Outdoor Available",
+     "type": "boolean"
+    },
+    "indoor_available": {
+     "default": false,
+     "title": "Indoor Available",
+     "type": "boolean"
+    },
+    "level": {
+     "default": "none",
+     "enum": [
+      "A_verified_map",
+      "B_recorded_route",
+      "C_landmarks",
+      "none"
+     ],
+     "title": "Level",
+     "type": "string"
+    },
+    "reasons": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Reasons",
+     "type": "array"
+    }
+   },
+   "title": "NavigationCapability",
+   "type": "object"
+  },
+  "SessionState": {
+   "enum": [
+    "IDLE",
+    "DRIVING",
+    "PARKING_CANDIDATE",
+    "PARKED",
+    "WALKING_AWAY",
+    "RETURNING",
+    "VEHICLE_RETRIEVED",
+    "UNKNOWN"
+   ],
+   "title": "SessionState",
+   "type": "string"
+  },
+  "VerificationStatus": {
+   "enum": [
+    "unknown",
+    "estimated",
+    "observed",
+    "verified"
+   ],
+   "title": "VerificationStatus",
+   "type": "string"
+  }
+ },
+ "properties": {
+  "parking_session_id": {
+   "title": "Parking Session Id",
+   "type": "string"
+  },
+  "status": {
+   "$ref": "#/$defs/SessionState"
+  },
+  "vehicle_id": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Vehicle Id"
+  },
+  "parked_at": {
+   "anyOf": [
+    {
+     "format": "date-time",
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Parked At"
+  },
+  "facility": {
+   "$ref": "#/$defs/FieldEstimate"
+  },
+  "location": {
+   "$ref": "#/$defs/FieldEstimate"
+  },
+  "floor": {
+   "$ref": "#/$defs/FieldEstimate"
+  },
+  "zone": {
+   "$ref": "#/$defs/FieldEstimate"
+  },
+  "spot": {
+   "$ref": "#/$defs/FieldEstimate"
+  },
+  "indoor_route": {
+   "$ref": "#/$defs/FieldEstimate"
+  },
+  "navigation": {
+   "$ref": "#/$defs/NavigationCapability"
+  },
+  "parking_probability": {
+   "anyOf": [
+    {
+     "type": "number"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Parking Probability"
+  },
+  "is_synthetic": {
+   "default": false,
+   "title": "Is Synthetic",
+   "type": "boolean"
+  }
+ },
+ "required": [
+  "parking_session_id",
+  "status"
+ ],
+ "title": "ParkingSessionView",
+ "type": "object",
+ "$id": "https://parktrace.example/contracts/parking_session.schema.json",
+ "description": "ParkingSessionView contract (backend + iOS). Unknown values MUST be null; spot only from ocr|user|provider_lpr|manual_save."
+}

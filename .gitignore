@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+*.db
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+apps/admin/.next/
+apps/admin/out/
+.env
+*.xcodeproj/xcuserdata/
+DerivedData/
+.build/
+.DS_Store

@@ -1,0 +1,4 @@
+{"_note": "SYNTHETIC Overpass response using real OSM tag conventions", "elements": [
+  {"type": "way", "id": 101, "center": {"lat": 32.0745, "lon": 34.7920}, "tags": {"amenity": "parking", "parking": "underground", "name": "Test Mall Parking", "name:he": "חניון קניון בדיקה", "levels": "3", "capacity": "900"}},
+  {"type": "node", "id": 202, "lat": 32.0760, "lon": 34.7935, "tags": {"amenity": "parking", "parking": "multi-storey", "levels": "x"}}
+]}

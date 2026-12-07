@@ -1,0 +1,5 @@
+{"_note": "SYNTHETIC", "exceededTransferLimit": false,
+ "features": [
+  {"attributes": {"oid_hof": 3, "code_achoza": 13, "shem_chenyon": "חניון בדיקה ג", "ktovet": "רחוב בדיקה 2", "lat": 32.0905, "lon": 34.7810, "status_chenyon": "מעט מקומות", "tr_status_chenyon": null, "mispar_mekomot_bchenyon": 80}, "geometry": {"x": 34.7810, "y": 32.0905}},
+  {"attributes": {"oid_hof": 4, "code_achoza": 14, "shem_chenyon": "שורה פגומה", "ktovet": "", "lat": null, "lon": null, "status_chenyon": "סגור"}, "geometry": {"x": 179397.9, "y": 666377.59}}
+ ]}

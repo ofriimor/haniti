@@ -25,3 +25,4 @@ Detection precision 156/156, recall 156/156; 0/180 non-parking stops presented; 
 
 ## Outstanding (needs hardware, network, credentials or people)
 iOS compile + device QA; Docker/PostGIS run; live Tel Aviv smoke test; pilot data collection; competitor benchmark; legal review; any commercial integration.
+- 2026-12-07: Web app redesigned in Apple style with Assistant font; floor quick-pick chips (no photo).

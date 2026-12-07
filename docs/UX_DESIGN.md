@@ -23,3 +23,7 @@ Rounded 20 pt cards, large rounded numerals for floor/zone, native controls, sub
 **Notifications:** none when confident; at most one, passive, per session when details are missing (exact spec copy).
 
 **Accessibility (to verify on device):** VoiceOver combined field labels, Dynamic Type, 44-pt targets, contrast ≥ 4.5:1.
+
+## Web app visual system (2026-12-07)
+Apple-ecosystem grammar: large title, grouped background (#F2F2F7 / #000), inset rounded sections, system-style tint, iOS switches, sheets with grabber, top capsule toast with blur material. Font: Assistant (self-hosted via `@fontsource-variable/assistant`; no external font CDN, CSP unchanged). All colours are tokens at the top of `apps/admin/app/app.css` so a brand palette can be swapped in one place.
+Floor quick-pick chips (‎-4…2) let the user set the floor with one tap, no photo. Values from the chips are `verified / source=user`; chips hide when OCR supplied the floor (the tile is still editable).

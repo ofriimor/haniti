@@ -37,13 +37,14 @@ final class SharedVectorTests: XCTestCase {
 
     func testStateMachineGoldenTraces() throws {
         for case_ in try load("state_machine_cases.json")["cases"] as! [[String: Any]] {
+            let id = case_["id"] as! String
             let m = ParkingStateMachine()
             for e in case_["events"] as! [[String: Any]] { m.handle(Self.event(e)) }
             let exp = case_["expect"] as! [String: Any]
-            XCTAssertEqual(m.state.rawValue, exp["final_state"] as? String, case_["id"] as? String)
-            XCTAssertEqual(m.sessions.map(\.status), exp["session_statuses"] as? [String], case_["id"] as? String)
+            XCTAssertEqual(m.state.rawValue, exp["final_state"] as? String, id)
+            XCTAssertEqual(m.sessions.map(\.status), exp["session_statuses"] as? [String], id)
             if let p = exp["current_probability"] as? Double {
-                XCTAssertEqual(m.currentSession?.probability ?? -1, p, accuracy: 1e-6, case_["id"] as? String)
+                XCTAssertEqual(m.currentSession?.probability ?? -1, p, accuracy: 1e-6, id)
             }
         }
     }

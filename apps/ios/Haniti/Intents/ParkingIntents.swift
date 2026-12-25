@@ -23,7 +23,8 @@ struct SaveParkingIntent: AppIntent {
                                           lon: fix.coordinate.longitude, hAcc: fix.horizontalAccuracy, speed: 0))
         }
         env.detector.ingest(.shortcut(t: Date().timeIntervalSince1970, trigger: trigger.engineValue))
-        return .result(dialog: fix == nil ? "intent.save.done_no_location" : "intent.save.done")
+        let dialog: IntentDialog = fix == nil ? "intent.save.done_no_location" : "intent.save.done"
+        return .result(dialog: dialog)
     }
 }
 

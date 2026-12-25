@@ -7,6 +7,17 @@
 ## Try it now
 **https://haniti.vercel.app**: the mobile web app (Hebrew, add it to your home screen). Save parking in one tap, photograph the floor sign (read on the phone, never uploaded), get walked back to the car. The internal evaluation dashboard is at `/admin`.
 
+<table>
+<tr>
+<td width="50%"><img src="docs/screens/save.png" alt="Haniti's first screen, with one button that saves the parking spot" width="100%" /></td>
+<td width="50%"><img src="docs/screens/parked.png" alt="A saved spot: floor -2, zone C, number 147, and a button that leads back to the car" width="100%" /></td>
+</tr>
+<tr>
+<td align="center">One tap when you leave the car</td>
+<td align="center">Floor, zone and spot, and the way back (sample data)</td>
+</tr>
+</table>
+
 ## What it does
 - **Zero-touch capture** via a CarPlay-disconnect Shortcut (`SaveParkingIntent`) or motion heuristics (drive → stop → walk), with one-tap manual save as fallback.
 - **One photo of the sign → floor/zone/spot** via on-device OCR + a deterministic Hebrew/English signage parser that rejects licence plates.

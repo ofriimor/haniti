@@ -70,7 +70,7 @@ public struct FieldEstimate: Codable, Hashable, Sendable {
     }
 }
 
-public struct Observation: Codable, Hashable, Sendable {
+public struct ParkingObservation: Codable, Hashable, Sendable {
     public var field: String
     public var value: FieldValue
     public var source: EvidenceSource

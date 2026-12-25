@@ -11,17 +11,17 @@ public enum Fusion {
     static let defaultHalfLife = 72.0 * 3600
     static let conflictRatio = 0.6
 
-    static func decay(_ o: Observation, now: Date) -> Double {
+    static func decay(_ o: ParkingObservation, now: Date) -> Double {
         if o.source == .user { return 1 }
         let age = max(0, now.timeIntervalSince(o.observedAt))
         return pow(0.5, age / (halfLife[o.source] ?? defaultHalfLife))
     }
 
-    static func score(_ o: Observation, _ now: Date) -> Double {
+    static func score(_ o: ParkingObservation, _ now: Date) -> Double {
         (sourcePrior[o.source] ?? 0.3) * min(1, max(0, o.confidence)) * decay(o, now: now)
     }
 
-    public static func fuse(field: String, _ all: [Observation], now: Date = .now) -> FieldEstimate {
+    public static func fuse(field: String, _ all: [ParkingObservation], now: Date = .now) -> FieldEstimate {
         var obs = all.filter { $0.field == field }
         if field == "spot" { obs = obs.filter { $0.source.mayProduceSpot } }   // ADR D-007
         guard !obs.isEmpty else { return .unknown("field.unknown.no_evidence") }
@@ -33,7 +33,7 @@ public enum Fusion {
                                  explanationKey: "field.explain.user")
         }
         var support: [String: Double] = [:]
-        var groups: [String: [Observation]] = [:]
+        var groups: [String: [ParkingObservation]] = [:]
         for o in obs { support[o.value.normalisedKey, default: 0] += score(o, now); groups[o.value.normalisedKey, default: []].append(o) }
         let ranked = support.sorted { $0.value > $1.value }
         let (winKey, winSupport) = ranked[0]
@@ -57,7 +57,7 @@ public enum Fusion {
                              conflicting: conflicting, alternatives: alternatives(losers, now), explanationKey: key)
     }
 
-    static func alternatives(_ obs: [Observation], _ now: Date) -> [Alternative] {
+    static func alternatives(_ obs: [ParkingObservation], _ now: Date) -> [Alternative] {
         var seen: [String: Alternative] = [:]
         for o in obs {
             let sc = score(o, now)
@@ -67,9 +67,9 @@ public enum Fusion {
     }
 
     /// Floor: calibrated barometer is fused; uncalibrated displacement is never turned into a label.
-    public static func floorObservation(_ e: FloorEstimate, at date: Date) -> Observation? {
+    public static func floorObservation(_ e: FloorEstimate, at date: Date) -> ParkingObservation? {
         guard e.available, e.calibrated, let label = e.levelLabel else { return nil }
-        return Observation(field: "floor", value: .floor(FloorValue(label: label, level: e.level)), source: .barometerCalibrated,
+        return ParkingObservation(field: "floor", value: .floor(FloorValue(label: label, level: e.level)), source: .barometerCalibrated,
                            observedAt: date, confidence: e.probability ?? 0.5)
     }
 }

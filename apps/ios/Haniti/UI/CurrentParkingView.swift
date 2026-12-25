@@ -142,7 +142,7 @@ struct CorrectionSheet: View {
                         let v = text.trimmingCharacters(in: .whitespaces)
                         guard !v.isEmpty else { return }
                         let value: FieldValue = field == "floor" ? .floor(FloorValue(label: v, level: Int(v))) : .text(v.uppercased())
-                        record.observations += [Observation(field: field, value: value, source: .user, observedAt: .now)]
+                        record.observations += [ParkingObservation(field: field, value: value, source: .user, observedAt: .now)]
                         try? context.save()
                         WidgetSnapshot.write(from: record, hideDetails: AppSettings.hideWidgetDetails)
                         dismiss()

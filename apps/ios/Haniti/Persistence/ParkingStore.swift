@@ -33,8 +33,8 @@ final class ParkingRecord {
         self.vehicleID = vehicleID; self.observationsJSON = Data("[]".utf8); self.notificationSent = false
     }
 
-    var observations: [Observation] {
-        get { (try? JSONDecoder().decode([Observation].self, from: observationsJSON)) ?? [] }
+    var observations: [ParkingObservation] {
+        get { (try? JSONDecoder().decode([ParkingObservation].self, from: observationsJSON)) ?? [] }
         set { observationsJSON = (try? JSONEncoder().encode(newValue)) ?? Data("[]".utf8) }
     }
 

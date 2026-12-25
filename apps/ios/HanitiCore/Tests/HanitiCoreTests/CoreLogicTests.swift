@@ -15,22 +15,22 @@ final class CoreLogicTests: XCTestCase {
     }
 
     func testSpotNeverFromInferredSources() {
-        let obs = [Observation(field: "spot", value: .text("C1"), source: .pdr, observedAt: now),
-                   Observation(field: "spot", value: .text("C2"), source: .barometer, observedAt: now)]
+        let obs = [ParkingObservation(field: "spot", value: .text("C1"), source: .pdr, observedAt: now),
+                   ParkingObservation(field: "spot", value: .text("C2"), source: .barometer, observedAt: now)]
         XCTAssertNil(Fusion.fuse(field: "spot", obs, now: now).value)
     }
 
     func testUserCorrectionWins() {
-        let obs = [Observation(field: "floor", value: .floor(.init(label: "-2", level: -2)), source: .ocr, observedAt: now, confidence: 0.95),
-                   Observation(field: "floor", value: .floor(.init(label: "-3", level: -3)), source: .user, observedAt: now)]
+        let obs = [ParkingObservation(field: "floor", value: .floor(.init(label: "-2", level: -2)), source: .ocr, observedAt: now, confidence: 0.95),
+                   ParkingObservation(field: "floor", value: .floor(.init(label: "-3", level: -3)), source: .user, observedAt: now)]
         let f = Fusion.fuse(field: "floor", obs, now: now)
         XCTAssertEqual(f.value?.display, "-3")
         XCTAssertEqual(f.verificationStatus, .verified)
     }
 
     func testConflictFlagged() {
-        let obs = [Observation(field: "floor", value: .floor(.init(label: "-2", level: -2)), source: .ocr, observedAt: now, confidence: 0.8),
-                   Observation(field: "floor", value: .floor(.init(label: "-3", level: -3)), source: .barometerCalibrated, observedAt: now, confidence: 0.95)]
+        let obs = [ParkingObservation(field: "floor", value: .floor(.init(label: "-2", level: -2)), source: .ocr, observedAt: now, confidence: 0.8),
+                   ParkingObservation(field: "floor", value: .floor(.init(label: "-3", level: -3)), source: .barometerCalibrated, observedAt: now, confidence: 0.95)]
         let f = Fusion.fuse(field: "floor", obs, now: now)
         XCTAssertTrue(f.conflicting)
         XCTAssertEqual(f.verificationStatus, .estimated)

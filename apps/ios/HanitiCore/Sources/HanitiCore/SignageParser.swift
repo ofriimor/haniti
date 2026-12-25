@@ -31,10 +31,10 @@ public struct ParsedSignage: Sendable {
         self[keyPath: field].max { $0.confidence < $1.confidence }
     }
 
-    public func observations(at date: Date, photoID: String) -> [Observation] {
-        var out: [Observation] = []
+    public func observations(at date: Date, photoID: String) -> [ParkingObservation] {
+        var out: [ParkingObservation] = []
         for (name, list) in [("floor", floor), ("zone", zone), ("spot", spot)] {
-            out += list.map { Observation(field: name, value: $0.value, source: .ocr, observedAt: date,
+            out += list.map { ParkingObservation(field: name, value: $0.value, source: .ocr, observedAt: date,
                                           confidence: $0.confidence, evidenceID: photoID) }
         }
         return out
